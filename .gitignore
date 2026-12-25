@@ -1,0 +1,4 @@
+*.py
+render_tmp/
+node_modules/
+.DS_Store

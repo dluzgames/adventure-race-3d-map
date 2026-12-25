@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Adventure Race 2027 — Mapa 3D Interativo Oficial | RUNPSO</title>
+  <meta name="description" content="Explore em 3D o trajeto oficial completo com os 23 obstáculos da Adventure Race 2027 da RUNPSO em Paraíso do Tocantins. Clique em cada prova para ver dicas, fotos e vídeos." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="loading-screen">
+    <img src="assets/hero_logo_race.png" alt="Adventure Race 2027" class="loading-logo" />
+    <div class="loading-bar"><div class="loading-fill"></div></div>
+    <p style="font-size:12.5px; color:rgba(226,232,240,0.72); font-weight:500;">Carregando terreno 3D e 23 obstáculos...</p>
+  </div>
+
+  <!-- Three.js 3D Scene -->
+  <div id="canvas-container"></div>
+  <!-- Projected Interactive 3D Pins -->
+  <div id="pins-layer"></div>
+
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="brand-card glass-panel">
+      <img src="assets/hero_logo_race.png" alt="Adventure Race 2027" class="brand-logo" />
+      <div class="brand-meta">
+        <span class="brand-title">Adventure Race 2027 · Mapa 3D</span>
+        <span class="brand-sub">23 Obstáculos · RUNPSO · Paraíso do Tocantins</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btn-list" class="btn-glass" type="button" title="Abrir lista dos 23 obstáculos">
+        <span>☰</span><span>Lista (23)</span>
+      </button>
+      <button id="btn-tour" class="btn-glass btn-primary" type="button" title="Iniciar tour 3D guiado com narração">
+        <span id="tour-icon">▶</span><span id="tour-label">Tour 3D Narrado</span>
+      </button>
+      <button id="btn-reset" class="btn-glass" type="button" title="Resetar câmera 3D">
+        <span>⟲</span>
+      </button>
+      <a href="https://www.runpsoeventos.com.br" target="_blank" rel="noopener" class="glass-panel runpso-badge" title="Site oficial RUNPSO Eventos">
+        <img src="assets/hero_logo_runpso.png" alt="RUNPSO" style="height:22px; display:block;" />
+      </a>
+    </div>
+  </header>
+
+  <!-- Subtle Orbit Hint -->
+  <div id="hint-badge" class="hint-badge glass-panel">
+    Arraste para girar o 3D · Pinça/Scroll para zoom · Clique em qualquer obstáculo
+  </div>
+
+  <!-- Live Tour Narration Subtitle -->
+  <div id="tour-subtitle" class="tour-subtitle glass-panel">
+    <div id="tour-sub-kicker" class="tour-subtitle-kicker">TOUR 3D GUIADO · VOZ DLUZ</div>
+    <div id="tour-sub-text" class="tour-subtitle-text"></div>
+  </div>
+
+  <!-- Left Drawer: All 23 Obstacles List -->
+  <aside id="list-drawer" class="list-drawer glass-panel" aria-label="Lista de obstáculos">
+    <div class="inspector-header">
+      <div>
+        <div class="inspector-sector">ORDEM OFICIAL DA PROVA</div>
+        <div class="inspector-title">Todos os 23 Obstáculos</div>
+      </div>
+      <button id="btn-close-list" class="btn-close" type="button" aria-label="Fechar lista">×</button>
+    </div>
+    <div id="list-items" class="list-items"></div>
+  </aside>
+
+  <!-- Right Sheet: Obstacle Details, Photo & Reference Video -->
+  <aside id="inspector" class="inspector glass-panel" aria-label="Detalhes do obstáculo">
+    <div class="inspector-header">
+      <div>
+        <div id="ins-sector" class="inspector-sector">SETOR 01</div>
+        <div class="inspector-title-row">
+          <span id="ins-num" class="inspector-num">01</span>
+          <h2 id="ins-title" class="inspector-title">Arrasto na Grama</h2>
+        </div>
+      </div>
+      <button id="btn-close-inspector" class="btn-close" type="button" aria-label="Fechar detalhes">×</button>
+    </div>
+
+    <div class="inspector-scroll">
+      <div class="inspector-photo-wrap">
+        <img id="ins-photo" class="inspector-photo" src="" alt="Foto do obstáculo no mapa" />
+        <span class="photo-caption">Localização no mapa oficial</span>
+      </div>
+
+      <div class="metrics-row">
+        <div>
+          <div class="difficulty-label">Dificuldade</div>
+          <div id="ins-diff" class="diff-bars"></div>
+        </div>
+        <div id="ins-tags" class="focus-tags"></div>
+      </div>
+
+      <p id="ins-desc" class="inspector-desc"></p>
+
+      <div class="tip-box">
+        <div class="tip-title">Dica de Prova</div>
+        <p id="ins-tip" class="tip-text"></p>
+      </div>
+
+      <div class="video-section-title">Vídeo de Referência na Prática</div>
+      <div id="ins-video-wrap" class="video-frame-wrap"></div>
+      <p id="ins-video-caption" class="video-caption"></p>
+    </div>
+
+    <div class="inspector-footer">
+      <button id="btn-prev" class="btn-glass" type="button">← Anterior</button>
+      <button id="btn-next" class="btn-glass btn-primary" type="button">Próximo →</button>
+    </div>
+  </aside>
+
+  <!-- Bottom Floating Sector Filter Dock -->
+  <nav class="bottom-dock glass-panel" aria-label="Filtrar por setor">
+    <div id="sector-pills" class="sector-pills"></div>
+  </nav>
+
+  <audio id="tour-audio" preload="auto" src="assets/narracao_dluz.mp3"></audio>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

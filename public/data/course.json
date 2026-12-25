@@ -1,0 +1,1368 @@
+{
+  "event": {
+    "name": "Adventure Race 2027",
+    "tagline": "Superando Seus Limites",
+    "organizer": "RUNPSO — Seja Indesistível",
+    "city": "Paraíso do Tocantins - TO",
+    "site": "https://www.runpsoeventos.com.br",
+    "totalObstacles": 23,
+    "narrationDuration": 55.036,
+    "videoDuration": 56.6
+  },
+  "sectors": [
+    {
+      "id": "all",
+      "label": "Todos (23)",
+      "short": "Todos"
+    },
+    {
+      "id": "s1",
+      "label": "Setor 01 · Abertura & Água",
+      "short": "01–06 Água"
+    },
+    {
+      "id": "s2",
+      "label": "Setor 02 · Represa & Montanha",
+      "short": "07–10 Montanha"
+    },
+    {
+      "id": "s3",
+      "label": "Setor 03 · Lama & Força",
+      "short": "11–16 Lama"
+    },
+    {
+      "id": "s4",
+      "label": "Setor 04 · Reta Final Técnica",
+      "short": "17–23 Técnica"
+    }
+  ],
+  "obstacles": [
+    {
+      "id": "00_largada",
+      "num": "START",
+      "progress": 0,
+      "sectorId": "s1",
+      "sector": "PARTIDA OFICIAL",
+      "title": "Largada Oficial",
+      "shortDesc": "Saída no pórtico principal — ritmo forte desde o primeiro metro.",
+      "fullDesc": "O pórtico oficial da Adventure Race 2027 marca o início e o encerramento do percurso completo organizado pela RUNPSO em Paraíso do Tocantins. A largada em baterias já coloca os atletas em velocidade rumo ao primeiro obstáculo.",
+      "tip": "Não queime todo o fôlego nos primeiros 200 metros — o percurso tem 23 obstáculos variados que exigem energia até o Monkey com Argolas final.",
+      "focus": [
+        "Ritmo",
+        "Estratégia",
+        "Aquecimento"
+      ],
+      "difficulty": 2,
+      "x": 410,
+      "y": 1170,
+      "tStart": 8.8,
+      "tEnd": 10.78,
+      "impact": true,
+      "videoId": "5Q00g5Nw9jk",
+      "videoTitle": "Bravus Race — Obstáculos de Corrida OCR na Prática"
+    },
+    {
+      "id": "01_arrasto_grama",
+      "num": "01",
+      "progress": 1,
+      "sectorId": "s1",
+      "sector": "SETOR 01 · ABERTURA & ÁGUA",
+      "title": "Arrasto na Grama",
+      "shortDesc": "Rastejar baixo por baixo da estrutura rente ao gramado.",
+      "fullDesc": "Primeiro obstáculo da prova: logo após a largada, o atleta precisa abaixar o centro de gravidade e rastejar sob a estrutura esticada rente à grama, usando cotovelos, joelhos e força de abdômen para manter velocidade.",
+      "tip": "Mantenha o quadril bem baixo e impulsione com a lateral interna dos pés para avançar rápido sem prender a camiseta.",
+      "focus": [
+        "Agilidade",
+        "Core",
+        "Coordenação"
+      ],
+      "difficulty": 2,
+      "x": 570,
+      "y": 1105,
+      "tStart": 10.78,
+      "tEnd": 12.45,
+      "videoId": "pqVMCGAPcgw",
+      "videoTitle": "Técnica de Rastejo Baixo (Crawl) em Corrida de Obstáculos"
+    },
+    {
+      "id": "02_muro_pneu",
+      "num": "02",
+      "progress": 2,
+      "sectorId": "s1",
+      "sector": "SETOR 01 · ABERTURA & ÁGUA",
+      "title": "Muro de Pneu",
+      "shortDesc": "Escalar e transpor a barreira vertical de pneus empilhados.",
+      "fullDesc": "Barreira vertical construída com pneus firmemente empilhados. Exige impulsão explosiva nas pernas, boa pegada nas bordas da borracha e controle ao passar por cima para descer com segurança.",
+      "tip": "Use os vãos entre os pneus como degraus naturais e passe uma perna por cima antes de girar o tronco na descida.",
+      "focus": [
+        "Força",
+        "Escalada",
+        "Impulsão"
+      ],
+      "difficulty": 3,
+      "x": 730,
+      "y": 810,
+      "tStart": 12.45,
+      "tEnd": 14.55,
+      "videoId": "eO8LC3CbZpY",
+      "videoTitle": "Como Escalar Muro de Pneus com Segurança e Velocidade"
+    },
+    {
+      "id": "03_ponte_flutuante",
+      "num": "03",
+      "progress": 3,
+      "sectorId": "s1",
+      "sector": "SETOR 01 · ABERTURA & ÁGUA",
+      "title": "Ponte Flutuante",
+      "shortDesc": "Atravessar o lago correndo sobre plataformas instáveis na água.",
+      "fullDesc": "Um dos obstáculos mais icônicos do percurso: travessia sobre o lago pisando em módulos flutuantes que balançam e afundam levemente conforme o atleta passa. Quem para perde o equilíbrio!",
+      "tip": "Passadas curtas, ritmo contínuo e olhar sempre 2 metros à frente — nunca olhe direto para os pés.",
+      "focus": [
+        "Água",
+        "Equilíbrio Dinâmico",
+        "Agilidade"
+      ],
+      "difficulty": 4,
+      "x": 275,
+      "y": 650,
+      "tStart": 14.55,
+      "tEnd": 17.18,
+      "whoosh": true,
+      "videoId": "NJXckSs0IhY",
+      "videoTitle": "Travessia de Obstáculos Aquáticos e Plataformas Flutuantes"
+    },
+    {
+      "id": "04_pantano",
+      "num": "04",
+      "progress": 4,
+      "sectorId": "s1",
+      "sector": "SETOR 01 · ABERTURA & ÁGUA",
+      "title": "Pântano",
+      "shortDesc": "Cruzar o trecho de lama pesada testando a resistência das pernas.",
+      "fullDesc": "Saindo do lago, o terreno vira lama densa e profunda. O barro cria sucção nos tênis e exige elevação alta dos joelhos e passada firme para não perder o calçado nem travar o ritmo.",
+      "tip": "Amarre o tênis com nó duplo antes da largada! Na lama funda, dê passos mais curtos e puxe o pé verticalmente.",
+      "focus": [
+        "Lama",
+        "Resistência",
+        "Pernas"
+      ],
+      "difficulty": 4,
+      "x": 335,
+      "y": 515,
+      "tStart": 17.18,
+      "tEnd": 18.7,
+      "videoId": "7oeLOmWdSXc",
+      "videoTitle": "Trechos de Lama Pesada e Pântano em Provas OCR"
+    },
+    {
+      "id": "05_travessia_agua",
+      "num": "05",
+      "progress": 5,
+      "sectorId": "s1",
+      "sector": "SETOR 01 · ABERTURA & ÁGUA",
+      "title": "Travessia na Água",
+      "shortDesc": "Avançar pelo trecho alagado vencendo o peso e o arrasto da água.",
+      "fullDesc": "Trecho alagado com fundo irregular onde o atleta vence a resistência hidrodinâmica da água. Ajuda a limpar parte da lama do pântano, mas exige fôlego e estabilidade nos tornozelos.",
+      "tip": "Incline levemente o tronco à frente e use os braços para cortar a água e manter o equilíbrio.",
+      "focus": [
+        "Água",
+        "Fôlego",
+        "Estabilidade"
+      ],
+      "difficulty": 3,
+      "x": 545,
+      "y": 490,
+      "tStart": 18.7,
+      "tEnd": 19.85,
+      "videoId": "AK2RwduOWk4",
+      "videoTitle": "Travessia Aquática em Corrida de Obstáculos"
+    },
+    {
+      "id": "06_descida_tanque",
+      "num": "06",
+      "progress": 6,
+      "sectorId": "s1",
+      "sector": "SETOR 01 · ABERTURA & ÁGUA",
+      "title": "Descida no Tanque",
+      "shortDesc": "Descer pela rampa direto para o mergulho no tanque d'água.",
+      "fullDesc": "Rampa molhada que termina direto em um tanque d'água. Mistura velocidade, adrenalina e transição rápida para sair da água já retomando a corrida rumo ao setor da montanha.",
+      "tip": "Cruze os braços no peito ou mantenha as mãos protegidas ao escorregar e saia do tanque já acelerando.",
+      "focus": [
+        "Velocidade",
+        "Água",
+        "Transição"
+      ],
+      "difficulty": 2,
+      "x": 740,
+      "y": 505,
+      "tStart": 19.85,
+      "tEnd": 22.15,
+      "videoId": "NJXckSs0IhY",
+      "videoTitle": "Descida em Rampa e Mergulho em Tanque OCR"
+    },
+    {
+      "id": "07_cratera",
+      "num": "07",
+      "progress": 7,
+      "sectorId": "s2",
+      "sector": "SETOR 02 · REPRESA & MONTANHA",
+      "title": "Cratera",
+      "shortDesc": "Descer e escalar as paredes íngremes de terra da cratera.",
+      "fullDesc": "Abertura do Setor 02: uma grande depressão escavada em terra batida e úmida. O desafio real não é descer — é usar impulso e tração para escalar a parede oposta com os tênis molhados.",
+      "tip": "Aproveite o embalo da descida para já atacar a parede de saída sem perder momento.",
+      "focus": [
+        "Terreno",
+        "Impulsão",
+        "Tração"
+      ],
+      "difficulty": 3,
+      "x": 745,
+      "y": 390,
+      "tStart": 22.15,
+      "tEnd": 23.48,
+      "whoosh": true,
+      "videoId": "8c5LJXlJLTA",
+      "videoTitle": "Crateras, Fossos e Terreno Bruto em Corridas OCR"
+    },
+    {
+      "id": "08_travessia_represa",
+      "num": "08",
+      "progress": 8,
+      "sectorId": "s2",
+      "sector": "SETOR 02 · REPRESA & MONTANHA",
+      "title": "Travessia na Represa",
+      "shortDesc": "Cruzar a represa passando pelas boias em água aberta.",
+      "fullDesc": "Travessia demarcada por boias em trecho mais aberto de água da represa. Exige controle respiratório, calma e coordenação para avançar até a margem que dá acesso à subida da montanha.",
+      "tip": "Controle a respiração ao entrar na água mais fria e mantenha o ritmo constante acompanhando a linha das boias.",
+      "focus": [
+        "Água Aberta",
+        "Controle",
+        "Fôlego"
+      ],
+      "difficulty": 4,
+      "x": 1000,
+      "y": 425,
+      "tStart": 23.48,
+      "tEnd": 25.45,
+      "videoId": "AK2RwduOWk4",
+      "videoTitle": "Travessia de Água Aberta e Represa"
+    },
+    {
+      "id": "09_montanha",
+      "num": "09",
+      "progress": 9,
+      "sectorId": "s2",
+      "sector": "SETOR 02 · REPRESA & MONTANHA",
+      "title": "Montanha",
+      "shortDesc": "Ponto mais alto da prova: subida dura em pedra e trilha até o topo.",
+      "fullDesc": "O grande divisor de águas físico da Adventure Race 2027! Inspirada no espírito das corridas ecológicas da região de Paraíso do Tocantins, essa subida íngreme em pedra e trilha eleva a frequência cardíaca ao máximo.",
+      "tip": "Na inclinação forte, troque a corrida longa por passos curtos e firmes (power hiking) apoiando as mãos nas coxas se precisar poupar panturrilhas.",
+      "focus": [
+        "Altitude",
+        "Fôlego Máximo",
+        "Pernas"
+      ],
+      "difficulty": 5,
+      "x": 1490,
+      "y": 325,
+      "tStart": 25.45,
+      "tEnd": 28.65,
+      "impact": true,
+      "whoosh": true,
+      "videoId": "d3yaUb5Awvs",
+      "videoTitle": "Subida de Montanha — Corrida Ecológica na Serra do Estrondo (Paraíso-TO)"
+    },
+    {
+      "id": "10_carregar_pneu",
+      "num": "10",
+      "progress": 10,
+      "sectorId": "s2",
+      "sector": "SETOR 02 · REPRESA & MONTANHA",
+      "title": "Carregar Pneu",
+      "shortDesc": "Levar o pneu pesado no percurso exigindo força bruta e ritmo.",
+      "fullDesc": "Logo após descer da montanha, o atleta encara o carregamento de pneu pesado por um trecho demarcado. Testa força de costas, ombros, pegada e resistência muscular sob fadiga.",
+      "tip": "Se o regulamento permitir, apoie o pneu no ombro ou na cintura mantendo a coluna neutra e dê passos cadenciados sem travar a respiração.",
+      "focus": [
+        "Carga",
+        "Força Bruta",
+        "Costas"
+      ],
+      "difficulty": 4,
+      "x": 1815,
+      "y": 490,
+      "tStart": 28.65,
+      "tEnd": 31.5,
+      "videoId": "1t6ursfsgac",
+      "videoTitle": "Técnica de Força com Pneu Pesado em Provas OCR"
+    },
+    {
+      "id": "11_vala_agua",
+      "num": "11",
+      "progress": 11,
+      "sectorId": "s3",
+      "sector": "SETOR 03 · LAMA & FORÇA",
+      "title": "Vala com Água",
+      "shortDesc": "Superar a trincheira alagada no meio da mata fechada.",
+      "fullDesc": "Início do Setor 03 dentro da mata: trincheira escavada preenchida com água e barro. Exige entrada controlada e impulsão firme na saída para não escorregar no barranco.",
+      "tip": "Teste o apoio antes de jogar todo o peso e use as bordas secas ou raízes laterais na saída.",
+      "focus": [
+        "Água",
+        "Transposição",
+        "Estabilidade"
+      ],
+      "difficulty": 3,
+      "x": 1115,
+      "y": 645,
+      "tStart": 31.5,
+      "tEnd": 32.88,
+      "whoosh": true,
+      "videoId": "CDKi6TS_B-Y",
+      "videoTitle": "Valas com Água e Lama em Circuito de Obstáculos"
+    },
+    {
+      "id": "12_buraco",
+      "num": "12",
+      "progress": 12,
+      "sectorId": "s3",
+      "sector": "SETOR 03 · LAMA & FORÇA",
+      "title": "Buraco",
+      "shortDesc": "Entrar e sair do fosso escavado com explosão nas pernas.",
+      "fullDesc": "Fosso fundo de terra no miolo do percurso que quebra o ritmo de corrida e obriga o atleta a descer e escalar rapidamente a parede de saída.",
+      "tip": "Ataque a parede de saída em diagonal se a terra estiver solta — dá mais aderência ao solado.",
+      "focus": [
+        "Explosão",
+        "Agilidade",
+        "Pernas"
+      ],
+      "difficulty": 3,
+      "x": 955,
+      "y": 695,
+      "tStart": 32.88,
+      "tEnd": 33.68,
+      "videoId": "8c5LJXlJLTA",
+      "videoTitle": "Transposição de Fossos e Buracos em Corrida de Aventura"
+    },
+    {
+      "id": "13_arrasto_lama",
+      "num": "13",
+      "progress": 13,
+      "sectorId": "s3",
+      "sector": "SETOR 03 · LAMA & FORÇA",
+      "title": "Arrasto na Lama",
+      "shortDesc": "Corpo colado no lamaçal avançando por baixo dos obstáculos.",
+      "fullDesc": "Clássico absoluto das corridas rústicas: rastejo completo na lama sob estrutura baixa. A partir daqui o uniforme já vira camuflagem de barro e a raça fala mais alto!",
+      "tip": "Rolar lateralmente (se liberado) ou puxar com antebraços alternados economiza muito mais energia do que empurrar só com joelhos.",
+      "focus": [
+        "Lama",
+        "Raça",
+        "Core"
+      ],
+      "difficulty": 4,
+      "x": 1320,
+      "y": 665,
+      "tStart": 33.68,
+      "tEnd": 34.72,
+      "videoId": "F-1FUJP-Ows",
+      "videoTitle": "Arrasto na Lama Sob Arame/Estrutura — Técnica OCR"
+    },
+    {
+      "id": "14_pneus",
+      "num": "14",
+      "progress": 14,
+      "sectorId": "s3",
+      "sector": "SETOR 03 · LAMA & FORÇA",
+      "title": "Pneus",
+      "shortDesc": "Passagem rápida pisando com precisão entre pneus no solo.",
+      "fullDesc": "Sequência de pneus dispostos no chão em zigue-zague que testa agilidade dos pés, coordenação motora e atenção redobrada com os pés já pesados de lama.",
+      "tip": "Levante bem os joelhos e pise sempre no centro vazado de cada pneu, evitando pisar nas bordas molhadas.",
+      "focus": [
+        "Coordenação",
+        "Ritmo",
+        "Agilidade"
+      ],
+      "difficulty": 2,
+      "x": 1495,
+      "y": 665,
+      "tStart": 34.72,
+      "tEnd": 35.58,
+      "videoId": "7eIyLLXX-jM",
+      "videoTitle": "Sequência de Pneus em Circuito de Obstáculos"
+    },
+    {
+      "id": "15_muro_pneus",
+      "num": "15",
+      "progress": 15,
+      "sectorId": "s3",
+      "sector": "SETOR 03 · LAMA & FORÇA",
+      "title": "Muro de Pneus",
+      "shortDesc": "Parede alta de borracha: impulso forte e escalada firme.",
+      "fullDesc": "Segunda grande barreira de pneus do trajeto — mais alta e agora com as mãos e os pneus úmidos da lama. Exige pegada segura e apoio mútuo se estiver correndo em equipe.",
+      "tip": "Limpe o excesso de barro das mãos na camiseta antes de agarrar o topo do muro.",
+      "focus": [
+        "Força",
+        "Escalada",
+        "Pegada"
+      ],
+      "difficulty": 4,
+      "x": 1670,
+      "y": 645,
+      "tStart": 35.58,
+      "tEnd": 36.88,
+      "videoId": "eO8LC3CbZpY",
+      "videoTitle": "Técnica para Vencer Muro Alto de Pneus"
+    },
+    {
+      "id": "16_rampa_muro",
+      "num": "16",
+      "progress": 16,
+      "sectorId": "s3",
+      "sector": "SETOR 03 · LAMA & FORÇA",
+      "title": "Rampa + Muro de Pneu",
+      "shortDesc": "Subida na rampa inclinada seguida direto pelo muro de pneus.",
+      "fullDesc": "Obstáculo combinado de fechamento do Setor 03: o atleta acelera na rampa inclinada de madeira e já emenda na transposição do muro de pneus logo na sequência.",
+      "tip": "Acelere antes de tocar na rampa para usar a velocidade a favor da subida e não pare no topo.",
+      "focus": [
+        "Combo",
+        "Potência",
+        "Explosão"
+      ],
+      "difficulty": 4,
+      "x": 1845,
+      "y": 725,
+      "tStart": 36.88,
+      "tEnd": 40.5,
+      "videoId": "5Q00g5Nw9jk",
+      "videoTitle": "Rampa Inclinada e Muro — Obstáculos Mais Desafiadores"
+    },
+    {
+      "id": "17_saltar_pneus",
+      "num": "17",
+      "progress": 17,
+      "sectorId": "s4",
+      "sector": "SETOR 04 · RETA FINAL TÉCNICA",
+      "title": "Saltar Pneus",
+      "shortDesc": "Sequência de saltos coordenados sobre pneus em ritmo acelerado.",
+      "fullDesc": "Abre a Reta Final Técnica com saltos sucessivos sobre pneus grandes. Exige explosão residual nas pernas e absorção suave na aterrissagem para evitar câimbras.",
+      "tip": "Amorteça cada queda dobrando levemente os joelhos e já conecte o próximo salto.",
+      "focus": [
+        "Impulsão",
+        "Velocidade",
+        "Pernas"
+      ],
+      "difficulty": 3,
+      "x": 1850,
+      "y": 885,
+      "tStart": 40.5,
+      "tEnd": 41.68,
+      "whoosh": true,
+      "videoId": "7eIyLLXX-jM",
+      "videoTitle": "Saltos em Pneus e Agilidade OCR"
+    },
+    {
+      "id": "18_escada_suspensa",
+      "num": "18",
+      "progress": 18,
+      "sectorId": "s4",
+      "sector": "SETOR 04 · RETA FINAL TÉCNICA",
+      "title": "Escada Suspensa",
+      "shortDesc": "Atravessar degraus suspensos mantendo o equilíbrio no alto.",
+      "fullDesc": "Estrutura elevada com degraus suspensos por cabos ou correntes que oscilam a cada passo. Exige controle corporal, concentração e confiança na altura.",
+      "tip": "Mantenha sempre três pontos de contato (duas mãos e um pé, ou dois pés e uma mão) enquanto transfere o peso.",
+      "focus": [
+        "Altura",
+        "Equilíbrio",
+        "Core"
+      ],
+      "difficulty": 4,
+      "x": 1685,
+      "y": 995,
+      "tStart": 41.68,
+      "tEnd": 42.98,
+      "videoId": "ooADXazoHk0",
+      "videoTitle": "Obstáculo de Escada Suspensa e Cordas em Corrida"
+    },
+    {
+      "id": "19_falsa_baiana",
+      "num": "19",
+      "progress": 19,
+      "sectorId": "s4",
+      "sector": "SETOR 04 · RETA FINAL TÉCNICA",
+      "title": "Falsa Baiana",
+      "shortDesc": "Travessia militar em duas cordas paralelas: foco e controle total.",
+      "fullDesc": "Clássico obstáculo militar de progressão em cordas: o competidor caminha sobre a corda inferior enquanto se equilibra segurando a corda superior paralela, sem deixar o corpo balançar.",
+      "tip": "Deslize o pé lateralmente mantendo os joelhos semiflexionados e as mãos sempre à frente do peito — nunca trave as pernas retas.",
+      "focus": [
+        "Cordas",
+        "Equilíbrio",
+        "Foco"
+      ],
+      "difficulty": 4,
+      "x": 1460,
+      "y": 1005,
+      "tStart": 42.98,
+      "tEnd": 44.62,
+      "videoId": "HwoLXdxzYsk",
+      "videoTitle": "Progressão em Cordas (Falsa Baiana / Comando Craw)"
+    },
+    {
+      "id": "20_muro_grade",
+      "num": "20",
+      "progress": 20,
+      "sectorId": "s4",
+      "sector": "SETOR 04 · RETA FINAL TÉCNICA",
+      "title": "Muro de Grade",
+      "shortDesc": "Escalar a grade metálica vertical com pegada firme até o topo.",
+      "fullDesc": "Parede rígida de grade metálica vertical. Permite excelente apoio para pontas dos pés e mãos, mas exige cuidado na passagem pelo topo e descida controlada do outro lado.",
+      "tip": "Use a força das pernas subindo degrau por degrau para poupar os antebraços — você vai precisar deles na Teia e no Monkey!",
+      "focus": [
+        "Escalada",
+        "Técnica",
+        "Pegada"
+      ],
+      "difficulty": 3,
+      "x": 1255,
+      "y": 1030,
+      "tStart": 44.62,
+      "tEnd": 45.72,
+      "videoId": "pYXBT9ZMZow",
+      "videoTitle": "Escalada de Obstáculos Verticais em Corrida Militarizada"
+    },
+    {
+      "id": "21_abismo",
+      "num": "21",
+      "progress": 21,
+      "sectorId": "s4",
+      "sector": "SETOR 04 · RETA FINAL TÉCNICA",
+      "title": "Abismo de Lama",
+      "shortDesc": "Descer e escalar o buraco fundo escorregadio — teste de superação.",
+      "fullDesc": "Um dos obstáculos mais temidos da reta final: buraco profundo com paredes escorregadias cobertas de lama. Testará sua força mental, explosão e trabalho em equipe na saída.",
+      "tip": "Desça controlado para não torcer o pé e busque apoio nos sulcos já abertos na parede de lama para subir com firmeza.",
+      "focus": [
+        "Lama Funda",
+        "Superação",
+        "Explosão"
+      ],
+      "difficulty": 5,
+      "x": 870,
+      "y": 1015,
+      "tStart": 45.72,
+      "tEnd": 47.28,
+      "impact": true,
+      "videoId": "CDKi6TS_B-Y",
+      "videoTitle": "Fosso e Abismo de Lama — Superação Extrema em OCR"
+    },
+    {
+      "id": "22_teia_escalada",
+      "num": "22",
+      "progress": 22,
+      "sectorId": "s4",
+      "sector": "SETOR 04 · RETA FINAL TÉCNICA",
+      "title": "Teia (Escalada)",
+      "shortDesc": "Subir e descer a rede vertical de cordas sem perder a pegada.",
+      "fullDesc": "Grande rede vertical de cordas trançadas (Cargo Net). Por ser flexível, a rede cede com o peso do corpo e exige coordenação entre mãos e pés até cruzar a trave superior.",
+      "tip": "Segure sempre nas cordas verticais (menos chance de machucar os dedos quando outro atleta pisa) e passe o tronco deitado sobre a trave no topo.",
+      "focus": [
+        "Cordas",
+        "Braços",
+        "Coordenação"
+      ],
+      "difficulty": 4,
+      "x": 1095,
+      "y": 955,
+      "tStart": 47.28,
+      "tEnd": 49.65,
+      "videoId": "SaQ7DIrX5jY",
+      "videoTitle": "Como Escalar a Teia / Cargo Net com Técnica"
+    },
+    {
+      "id": "23_monkey_argolas",
+      "num": "23",
+      "progress": 23,
+      "sectorId": "s4",
+      "sector": "SETOR 04 · RETA FINAL TÉCNICA",
+      "title": "Monkey com Argolas",
+      "shortDesc": "Último desafio: cruzar pendurado nas argolas só na força dos braços.",
+      "fullDesc": "O grand finale técnico antes da linha de chegada! Travessia aérea pendurada em argolas móveis onde o atleta usa balanço de quadril, pegada forte e ritmo sem tocar o chão.",
+      "tip": "Seque as mãos na barra/roupa antes de subir, mantenha os braços levemente flexionados e use o balanço natural do corpo para alcançar a próxima argola.",
+      "focus": [
+        "Pegada",
+        "Braços",
+        "Desafio Final"
+      ],
+      "difficulty": 5,
+      "x": 610,
+      "y": 965,
+      "tStart": 49.65,
+      "tEnd": 52.45,
+      "whoosh": true,
+      "videoId": "UPEeUHeLIGg",
+      "videoTitle": "Técnica para Passar no Monkey Bars com Argolas (OCR)"
+    },
+    {
+      "id": "24_chegada",
+      "num": "FIM",
+      "progress": 23,
+      "sectorId": "s4",
+      "sector": "TRAJETO COMPLETO · 23 / 23",
+      "title": "Chegada Oficial",
+      "shortDesc": "Sprint final pelo pórtico: missão cumprida — Seja Indesistível!",
+      "fullDesc": "Após vencer água, montanha, lama, muros, cordas e argolas, o atleta cruza novamente o pórtico oficial da Adventure Race 2027 sob aplausos para conquistar sua medalha de finisher!",
+      "tip": "Solte o último gás depois do Monkey com Argolas e cruze o pórtico de braços abertos para a foto oficial!",
+      "focus": [
+        "Superação",
+        "Finisher",
+        "RUNPSO"
+      ],
+      "difficulty": 1,
+      "x": 410,
+      "y": 1170,
+      "tStart": 52.45,
+      "tEnd": 54.4,
+      "impact": true,
+      "videoId": "R7XB5coUgLE",
+      "videoTitle": "Emoção na Chegada Oficial — Corridas em Paraíso do Tocantins"
+    }
+  ],
+  "words": [
+    {
+      "word": "Olha",
+      "start": 0.0,
+      "end": 0.44
+    },
+    {
+      "word": "só",
+      "start": 0.44,
+      "end": 0.66
+    },
+    {
+      "word": "o",
+      "start": 0.66,
+      "end": 0.76
+    },
+    {
+      "word": "tamanho",
+      "start": 0.76,
+      "end": 1.12
+    },
+    {
+      "word": "desse",
+      "start": 1.12,
+      "end": 1.34
+    },
+    {
+      "word": "percurso.",
+      "start": 1.34,
+      "end": 1.9
+    },
+    {
+      "word": "23",
+      "start": 2.12,
+      "end": 2.72
+    },
+    {
+      "word": "obstáculos",
+      "start": 2.72,
+      "end": 3.48
+    },
+    {
+      "word": "na",
+      "start": 3.48,
+      "end": 3.66
+    },
+    {
+      "word": "Adventure",
+      "start": 3.66,
+      "end": 4.04
+    },
+    {
+      "word": "Race",
+      "start": 4.04,
+      "end": 4.36
+    },
+    {
+      "word": "2027",
+      "start": 4.36,
+      "end": 5.32
+    },
+    {
+      "word": "da",
+      "start": 5.32,
+      "end": 5.76
+    },
+    {
+      "word": "Run",
+      "start": 5.76,
+      "end": 6.02
+    },
+    {
+      "word": "PSO.",
+      "start": 6.02,
+      "end": 6.56
+    },
+    {
+      "word": "Se",
+      "start": 6.78,
+      "end": 7.1
+    },
+    {
+      "word": "liga",
+      "start": 7.1,
+      "end": 7.34
+    },
+    {
+      "word": "na",
+      "start": 7.34,
+      "end": 7.46
+    },
+    {
+      "word": "ordem",
+      "start": 7.46,
+      "end": 7.7
+    },
+    {
+      "word": "oficial",
+      "start": 7.7,
+      "end": 8.08
+    },
+    {
+      "word": "da",
+      "start": 8.08,
+      "end": 8.24
+    },
+    {
+      "word": "prova!",
+      "start": 8.24,
+      "end": 8.58
+    },
+    {
+      "word": "Saiu",
+      "start": 8.86,
+      "end": 9.46
+    },
+    {
+      "word": "da",
+      "start": 9.46,
+      "end": 9.56
+    },
+    {
+      "word": "largada,",
+      "start": 9.56,
+      "end": 10.08
+    },
+    {
+      "word": "já",
+      "start": 10.3,
+      "end": 10.54
+    },
+    {
+      "word": "vai",
+      "start": 10.54,
+      "end": 10.82
+    },
+    {
+      "word": "pro",
+      "start": 10.82,
+      "end": 10.98
+    },
+    {
+      "word": "chão",
+      "start": 10.98,
+      "end": 11.2
+    },
+    {
+      "word": "no",
+      "start": 11.2,
+      "end": 11.3
+    },
+    {
+      "word": "arrasto",
+      "start": 11.3,
+      "end": 11.72
+    },
+    {
+      "word": "na",
+      "start": 11.72,
+      "end": 11.82
+    },
+    {
+      "word": "grama",
+      "start": 11.82,
+      "end": 12.18
+    },
+    {
+      "word": "e",
+      "start": 12.18,
+      "end": 12.42
+    },
+    {
+      "word": "encara",
+      "start": 12.42,
+      "end": 12.8
+    },
+    {
+      "word": "o",
+      "start": 12.8,
+      "end": 12.94
+    },
+    {
+      "word": "muro",
+      "start": 12.94,
+      "end": 13.16
+    },
+    {
+      "word": "de",
+      "start": 13.16,
+      "end": 13.28
+    },
+    {
+      "word": "pneu.",
+      "start": 13.28,
+      "end": 13.64
+    },
+    {
+      "word": "Depois",
+      "start": 13.96,
+      "end": 14.46
+    },
+    {
+      "word": "vem",
+      "start": 14.46,
+      "end": 14.64
+    },
+    {
+      "word": "água,",
+      "start": 14.64,
+      "end": 14.98
+    },
+    {
+      "word": "ponte",
+      "start": 15.24,
+      "end": 15.5
+    },
+    {
+      "word": "flutuante",
+      "start": 15.5,
+      "end": 16.0
+    },
+    {
+      "word": "balançando",
+      "start": 16.0,
+      "end": 16.5
+    },
+    {
+      "word": "no",
+      "start": 16.5,
+      "end": 16.64
+    },
+    {
+      "word": "lago,",
+      "start": 16.64,
+      "end": 17.0
+    },
+    {
+      "word": "pântano",
+      "start": 17.36,
+      "end": 17.66
+    },
+    {
+      "word": "de",
+      "start": 17.66,
+      "end": 17.78
+    },
+    {
+      "word": "lama",
+      "start": 17.78,
+      "end": 17.96
+    },
+    {
+      "word": "pesada,",
+      "start": 17.96,
+      "end": 18.54
+    },
+    {
+      "word": "travessia",
+      "start": 18.86,
+      "end": 19.3
+    },
+    {
+      "word": "na",
+      "start": 19.3,
+      "end": 19.46
+    },
+    {
+      "word": "água",
+      "start": 19.46,
+      "end": 19.78
+    },
+    {
+      "word": "e",
+      "start": 19.78,
+      "end": 19.98
+    },
+    {
+      "word": "descida",
+      "start": 19.98,
+      "end": 20.36
+    },
+    {
+      "word": "no",
+      "start": 20.36,
+      "end": 20.5
+    },
+    {
+      "word": "tanque.",
+      "start": 20.5,
+      "end": 20.86
+    },
+    {
+      "word": "Aí",
+      "start": 20.86,
+      "end": 21.56
+    },
+    {
+      "word": "aperta,",
+      "start": 21.56,
+      "end": 22.02
+    },
+    {
+      "word": "cratera",
+      "start": 22.38,
+      "end": 22.84
+    },
+    {
+      "word": "de",
+      "start": 22.84,
+      "end": 22.96
+    },
+    {
+      "word": "terra,",
+      "start": 22.96,
+      "end": 23.28
+    },
+    {
+      "word": "travessia",
+      "start": 23.54,
+      "end": 24.06
+    },
+    {
+      "word": "na",
+      "start": 24.06,
+      "end": 24.18
+    },
+    {
+      "word": "represa",
+      "start": 24.18,
+      "end": 24.56
+    },
+    {
+      "word": "pelas",
+      "start": 24.56,
+      "end": 24.84
+    },
+    {
+      "word": "boias,",
+      "start": 24.84,
+      "end": 25.2
+    },
+    {
+      "word": "a",
+      "start": 25.5,
+      "end": 25.62
+    },
+    {
+      "word": "subida",
+      "start": 25.62,
+      "end": 26.04
+    },
+    {
+      "word": "da",
+      "start": 26.04,
+      "end": 26.16
+    },
+    {
+      "word": "montanha,",
+      "start": 26.16,
+      "end": 26.68
+    },
+    {
+      "word": "ponto",
+      "start": 27.04,
+      "end": 27.24
+    },
+    {
+      "word": "mais",
+      "start": 27.24,
+      "end": 27.56
+    },
+    {
+      "word": "alto",
+      "start": 27.56,
+      "end": 27.86
+    },
+    {
+      "word": "da",
+      "start": 27.86,
+      "end": 28.0
+    },
+    {
+      "word": "prova",
+      "start": 28.0,
+      "end": 28.38
+    },
+    {
+      "word": "e",
+      "start": 28.38,
+      "end": 28.78
+    },
+    {
+      "word": "já",
+      "start": 28.78,
+      "end": 28.96
+    },
+    {
+      "word": "carrega",
+      "start": 28.96,
+      "end": 29.38
+    },
+    {
+      "word": "pneu",
+      "start": 29.38,
+      "end": 29.66
+    },
+    {
+      "word": "pesado.",
+      "start": 29.66,
+      "end": 30.12
+    },
+    {
+      "word": "Entrando",
+      "start": 30.62,
+      "end": 31.04
+    },
+    {
+      "word": "na",
+      "start": 31.04,
+      "end": 31.18
+    },
+    {
+      "word": "mata,",
+      "start": 31.18,
+      "end": 31.52
+    },
+    {
+      "word": "vem",
+      "start": 31.68,
+      "end": 31.96
+    },
+    {
+      "word": "vala",
+      "start": 31.96,
+      "end": 32.26
+    },
+    {
+      "word": "com",
+      "start": 32.26,
+      "end": 32.38
+    },
+    {
+      "word": "água,",
+      "start": 32.38,
+      "end": 32.72
+    },
+    {
+      "word": "buraco,",
+      "start": 32.96,
+      "end": 33.48
+    },
+    {
+      "word": "arrasto",
+      "start": 33.72,
+      "end": 34.14
+    },
+    {
+      "word": "na",
+      "start": 34.14,
+      "end": 34.24
+    },
+    {
+      "word": "lama,",
+      "start": 34.24,
+      "end": 34.52
+    },
+    {
+      "word": "pneus,",
+      "start": 34.82,
+      "end": 35.28
+    },
+    {
+      "word": "muro",
+      "start": 35.66,
+      "end": 35.82
+    },
+    {
+      "word": "de",
+      "start": 35.82,
+      "end": 35.94
+    },
+    {
+      "word": "pneus",
+      "start": 35.94,
+      "end": 36.26
+    },
+    {
+      "word": "alto",
+      "start": 36.26,
+      "end": 36.56
+    },
+    {
+      "word": "e",
+      "start": 36.56,
+      "end": 36.96
+    },
+    {
+      "word": "rampa",
+      "start": 36.96,
+      "end": 37.38
+    },
+    {
+      "word": "com",
+      "start": 37.38,
+      "end": 37.5
+    },
+    {
+      "word": "muro",
+      "start": 37.5,
+      "end": 37.74
+    },
+    {
+      "word": "de",
+      "start": 37.74,
+      "end": 37.84
+    },
+    {
+      "word": "pneu.",
+      "start": 37.84,
+      "end": 38.14
+    },
+    {
+      "word": "Na",
+      "start": 38.4,
+      "end": 38.82
+    },
+    {
+      "word": "reta",
+      "start": 38.82,
+      "end": 39.02
+    },
+    {
+      "word": "final",
+      "start": 39.02,
+      "end": 39.32
+    },
+    {
+      "word": "é",
+      "start": 39.32,
+      "end": 39.48
+    },
+    {
+      "word": "pura",
+      "start": 39.48,
+      "end": 39.96
+    },
+    {
+      "word": "superação.",
+      "start": 39.96,
+      "end": 40.48
+    },
+    {
+      "word": "Saltar",
+      "start": 40.72,
+      "end": 41.08
+    },
+    {
+      "word": "pneus,",
+      "start": 41.08,
+      "end": 41.54
+    },
+    {
+      "word": "escada",
+      "start": 41.76,
+      "end": 42.1
+    },
+    {
+      "word": "suspensa,",
+      "start": 42.1,
+      "end": 42.7
+    },
+    {
+      "word": "falsa",
+      "start": 43.1,
+      "end": 43.38
+    },
+    {
+      "word": "baiana",
+      "start": 43.38,
+      "end": 43.64
+    },
+    {
+      "word": "nas",
+      "start": 43.64,
+      "end": 43.86
+    },
+    {
+      "word": "cordas,",
+      "start": 43.86,
+      "end": 44.32
+    },
+    {
+      "word": "muro",
+      "start": 44.72,
+      "end": 44.92
+    },
+    {
+      "word": "de",
+      "start": 44.92,
+      "end": 45.06
+    },
+    {
+      "word": "grades,",
+      "start": 45.06,
+      "end": 45.4
+    },
+    {
+      "word": "o",
+      "start": 45.78,
+      "end": 45.84
+    },
+    {
+      "word": "temido",
+      "start": 45.84,
+      "end": 46.22
+    },
+    {
+      "word": "abismo",
+      "start": 46.22,
+      "end": 46.54
+    },
+    {
+      "word": "de",
+      "start": 46.54,
+      "end": 46.68
+    },
+    {
+      "word": "lama,",
+      "start": 46.68,
+      "end": 46.98
+    },
+    {
+      "word": "teia",
+      "start": 47.38,
+      "end": 47.6
+    },
+    {
+      "word": "de",
+      "start": 47.6,
+      "end": 47.7
+    },
+    {
+      "word": "escalada",
+      "start": 47.7,
+      "end": 48.26
+    },
+    {
+      "word": "e,",
+      "start": 48.26,
+      "end": 48.52
+    },
+    {
+      "word": "pra",
+      "start": 48.82,
+      "end": 48.94
+    },
+    {
+      "word": "fechar,",
+      "start": 48.94,
+      "end": 49.36
+    },
+    {
+      "word": "o",
+      "start": 49.36,
+      "end": 50.06
+    },
+    {
+      "word": "monkey",
+      "start": 50.06,
+      "end": 50.32
+    },
+    {
+      "word": "com",
+      "start": 50.32,
+      "end": 50.56
+    },
+    {
+      "word": "argola",
+      "start": 50.56,
+      "end": 51.04
+    },
+    {
+      "word": "só",
+      "start": 51.04,
+      "end": 51.32
+    },
+    {
+      "word": "na",
+      "start": 51.32,
+      "end": 51.46
+    },
+    {
+      "word": "força",
+      "start": 51.46,
+      "end": 51.78
+    },
+    {
+      "word": "dos",
+      "start": 51.78,
+      "end": 51.98
+    },
+    {
+      "word": "braços",
+      "start": 51.98,
+      "end": 52.4
+    },
+    {
+      "word": "antes",
+      "start": 52.4,
+      "end": 52.64
+    },
+    {
+      "word": "da",
+      "start": 52.64,
+      "end": 52.8
+    },
+    {
+      "word": "chegada.",
+      "start": 52.8,
+      "end": 53.26
+    },
+    {
+      "word": "E",
+      "start": 53.44,
+      "end": 53.76
+    },
+    {
+      "word": "aí,",
+      "start": 53.76,
+      "end": 53.92
+    },
+    {
+      "word": "você",
+      "start": 54.08,
+      "end": 54.36
+    },
+    {
+      "word": "encara?",
+      "start": 54.36,
+      "end": 54.58
+    }
+  ]
+}
