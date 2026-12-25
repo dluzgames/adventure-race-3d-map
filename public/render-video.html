@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Adventure Race 2027 — 3D Motion Graphics Video Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #090b10;
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+    }
+    #gl-canvas, #hud-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1080px;
+      height: 1920px;
+      display: block;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="gl-canvas" width="1080" height="1920"></canvas>
+    <canvas id="hud-canvas" width="1080" height="1920"></canvas>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { createMaterials, buildObstacle3DModel, buildInstancedForest, updateObstacles3D } from './obstacles3d.js';
+
+    const W = 1080;
+    const H = 1920;
+    const MAP_W = 2048;
+    const MAP_H = 1366;
+    const WORLD_W = 92;
+    const WORLD_D = WORLD_W * (MAP_H / MAP_W);
+    const MAX_H = 13.8;
+    const INTRO_END = 8.75;
+    const OUTRO_START = 53.20;
+    const TOTAL_DUR = 56.60;
+
+    const glCanvas = document.getElementById('gl-canvas');
+    const hudCanvas = document.getElementById('hud-canvas');
+    const ctx = hudCanvas.getContext('2d');
+
+    // Three.js WebGL2 Setup
+    const renderer = new THREE.WebGLRenderer({
+      canvas: glCanvas,
+      antialias: true,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setSize(W, H, false);
+    renderer.setPixelRatio(1);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.16;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#0c0f15');
+    scene.fog = new THREE.FogExp2('#151214', 0.0068);
+
+    const camera = new THREE.PerspectiveCamera(42, W / H, 0.2, 420);
+
+    // Warm Golden-Hour Lighting
+    scene.add(new THREE.HemisphereLight('#ffd5a8', '#15231b', 1.35));
+    const sun = new THREE.DirectionalLight('#ffefd6', 2.05);
+    sun.position.set(-48, 52, -38);
+    scene.add(sun);
+    const rim = new THREE.DirectionalLight('#ff7624', 0.85);
+    rim.position.set(42, 22, 40);
+    scene.add(rim);
+
+    // Sunset Sky Backdrop Dome
+    const skyGeo = new THREE.SphereGeometry(220, 32, 20);
+    const skyCanvas = document.createElement('canvas');
+    skyCanvas.width = 64;
+    skyCanvas.height = 256;
+    const sctx = skyCanvas.getContext('2d');
+    const sgrad = sctx.createLinearGradient(0, 0, 0, 256);
+    sgrad.addColorStop(0.0, '#090b12');
+    sgrad.addColorStop(0.38, '#171521');
+    sgrad.addColorStop(0.56, '#4b2517');
+    sgrad.addColorStop(0.68, '#b84b18');
+    sgrad.addColorStop(0.76, '#281812');
+    sgrad.addColorStop(1.0, '#0a0d12');
+    sctx.fillStyle = sgrad;
+    sctx.fillRect(0, 0, 64, 256);
+    const skyTex = new THREE.CanvasTexture(skyCanvas);
+    skyTex.colorSpace = THREE.SRGBColorSpace;
+    scene.add(new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })));
+
+    // Ground Skirt
+    const skirt = new THREE.Mesh(
+      new THREE.PlaneGeometry(460, 460),
+      new THREE.MeshStandardMaterial({ color: '#0a0d11', roughness: 0.96 })
+    );
+    skirt.rotation.x = -Math.PI / 2;
+    skirt.position.y = -0.35;
+    scene.add(skirt);
+
+    // Helpers
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+    const easeOutExpo = (t) => (t >= 1 ? 1 : t <= 0 ? 0 : 1 - Math.pow(2, -10 * t));
+    const easeInOutCubic = (t) => {
+      t = clamp(t, 0, 1);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    };
+
+    let course = null;
+    let obstacles = [];
+    let obstacle3DItems = [];
+    let words = [];
+    let captionChunks = [];
+    let hmPixels = null, hmW = 0, hmH = 0;
+    let routeCurve = null;
+    let activeTubeGeo = null;
+    let totalTubeIndices = 0;
+    let leadOrb = null;
+    let beaconGroup = null, beaconInner = null, beaconShock1 = null, beaconShock2 = null, beaconBeam = null;
+    let embers = null;
+    let imgMascot = null, imgRaceLogo = null, imgRunpso = null;
+
+    // Offscreen canvas for metallic light-sweep effect on logos
+    const logoFxCanvas = document.createElement('canvas');
+    logoFxCanvas.width = 960;
+    logoFxCanvas.height = 560;
+    const logoFxCtx = logoFxCanvas.getContext('2d');
+
+    function loadImg(url) {
+      return new Promise((res, rej) => {
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => res(im);
+        im.onerror = rej;
+        im.src = url;
+      });
+    }
+
+    function mapToWorld(px, py, yOff = 0) {
+      const u = px / MAP_W;
+      const v = py / MAP_H;
+      const wx = (u - 0.5) * WORLD_W;
+      const wz = (v - 0.5) * WORLD_D;
+      const hx = clamp(Math.round(u * (hmW - 1)), 0, hmW - 1);
+      const hy = clamp(Math.round(v * (hmH - 1)), 0, hmH - 1);
+      const elev = hmPixels[(hy * hmW + hx) * 4] / 255;
+      return new THREE.Vector3(wx, elev * MAX_H + yOff, wz);
+    }
+
+    function buildCaptionChunks(wordList) {
+      // Group ASR words into punchy 3-4 word reading chunks
+      const chunks = [];
+      let cur = [];
+      for (let i = 0; i < wordList.length; i++) {
+        const w = wordList[i];
+        cur.push(w);
+        const endsSentence = /[.!?,:]$/.test(w.word);
+        const charCount = cur.map((x) => x.word).join(' ').length;
+        if (cur.length >= 4 || (cur.length >= 2 && endsSentence) || charCount >= 22 || i === wordList.length - 1) {
+          chunks.push({
+            start: cur[0].start,
+            end: cur[cur.length - 1].end + 0.22,
+            words: cur,
+          });
+          cur = [];
+        }
+      }
+      // Prevent overlap between consecutive chunks
+      for (let i = 0; i < chunks.length - 1; i++) {
+        if (chunks[i].end > chunks[i + 1].start) {
+          chunks[i].end = chunks[i + 1].start;
+        }
+      }
+      return chunks;
+    }
+
+    function buildScene(colorTex, archTex) {
+      // 1. Displaced 3D Terrain
+      const geo = new THREE.PlaneGeometry(WORLD_W, WORLD_D, 200, 134);
+      geo.rotateX(-Math.PI / 2);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const u = pos.getX(i) / WORLD_W + 0.5;
+        const v = pos.getZ(i) / WORLD_D + 0.5;
+        const hx = clamp(Math.round(u * (hmW - 1)), 0, hmW - 1);
+        const hy = clamp(Math.round(v * (hmH - 1)), 0, hmH - 1);
+        pos.setY(i, (hmPixels[(hy * hmW + hx) * 4] / 255) * MAX_H);
+      }
+      geo.computeVertexNormals();
+      colorTex.colorSpace = THREE.SRGBColorSpace;
+      colorTex.anisotropy = 8;
+
+      // Bake arch slightly over terrain texture on an offscreen canvas so Largada arch is super crisp on terrain
+      const tc = document.createElement('canvas');
+      tc.width = MAP_W;
+      tc.height = MAP_H;
+      const tctx = tc.getContext('2d');
+      tctx.drawImage(colorTex.image, 0, 0, MAP_W, MAP_H);
+      tctx.drawImage(archTex.image, 0, 0, MAP_W, MAP_H);
+      const mergedTex = new THREE.CanvasTexture(tc);
+      mergedTex.colorSpace = THREE.SRGBColorSpace;
+      mergedTex.anisotropy = 8;
+
+      scene.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+        map: mergedTex,
+        roughness: 0.84,
+        metalness: 0.05,
+      })));
+
+      // 2. 3D Route Curve (ghost full track + progressive active blazing trail)
+      const pts = obstacles.map((o) => mapToWorld(o.x, o.y, 0.42));
+      routeCurve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.45);
+
+      // Ghost track (subtle golden guide)
+      const ghostGeo = new THREE.TubeGeometry(routeCurve, 340, 0.09, 8, false);
+      scene.add(new THREE.Mesh(ghostGeo, new THREE.MeshBasicMaterial({
+        color: '#ffb067',
+        transparent: true,
+        opacity: 0.24,
+      })));
+
+      // Progressive blazing orange-gold 3D trail (sleek precision ribbon)
+      activeTubeGeo = new THREE.TubeGeometry(routeCurve, 520, 0.16, 12, false);
+      totalTubeIndices = activeTubeGeo.index.count;
+      const activeTubeMat = new THREE.MeshStandardMaterial({
+        color: '#ff8a2a',
+        emissive: '#ff5d0a',
+        emissiveIntensity: 2.0,
+        roughness: 0.2,
+      });
+      scene.add(new THREE.Mesh(activeTubeGeo, activeTubeMat));
+
+      // Glowing Lead Runner Orb (sleek pinpoint energy)
+      leadOrb = new THREE.Group();
+      leadOrb.add(new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 20), new THREE.MeshBasicMaterial({ color: '#fff7e6' })));
+      leadOrb.add(new THREE.Mesh(new THREE.SphereGeometry(0.82, 16, 16), new THREE.MeshBasicMaterial({
+        color: '#ff6a1a', transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false,
+      })));
+      leadOrb.add(new THREE.PointLight('#ff8428', 4.5, 14));
+      scene.add(leadOrb);
+
+      // Build all 25 bespoke 3D PBR obstacle dioramas + instanced 3D Cerrado trees!
+      const mats = createMaterials();
+      const rGeo = new THREE.RingGeometry(0.85, 1.15, 24);
+      rGeo.rotateX(-Math.PI / 2);
+      obstacle3DItems = obstacles.map((o, i) => {
+        const p = mapToWorld(o.x, o.y, 0.16);
+        o._pos3D = p;
+        o._elevNorm = clamp((p.y - 0.16) / MAX_H, 0.05, 0.98);
+        o._routeFrac = i / (obstacles.length - 1);
+
+        const { group, anim } = buildObstacle3DModel(o, mats);
+        group.position.copy(p);
+        scene.add(group);
+
+        const r = new THREE.Mesh(rGeo, new THREE.MeshBasicMaterial({
+          color: o.num === 'START' || o.num === 'FIM' ? '#ffffff' : '#ff7b24',
+          side: THREE.DoubleSide, transparent: true, opacity: 0.72,
+        }));
+        r.position.set(p.x, p.y + 0.08, p.z);
+        scene.add(r);
+
+        return { group, anim, basePos: p.clone(), pop: 0 };
+      });
+
+      buildInstancedForest(scene, obstacles, mapToWorld, MAP_W, MAP_H);
+
+      // Active Obstacle 3D Shockwave & Volumetric Beam Group (refined & transparent)
+      beaconGroup = new THREE.Group();
+      const biGeo = new THREE.RingGeometry(0.68, 0.92, 48);
+      biGeo.rotateX(-Math.PI / 2);
+      beaconInner = new THREE.Mesh(biGeo, new THREE.MeshBasicMaterial({
+        color: '#fff9ed', side: THREE.DoubleSide, transparent: true, opacity: 0.9,
+      }));
+      beaconGroup.add(beaconInner);
+
+      const bsGeo = new THREE.RingGeometry(0.95, 1.32, 48);
+      bsGeo.rotateX(-Math.PI / 2);
+      beaconShock1 = new THREE.Mesh(bsGeo, new THREE.MeshBasicMaterial({
+        color: '#ff6a1a', side: THREE.DoubleSide, transparent: true, opacity: 0.72,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      }));
+      beaconGroup.add(beaconShock1);
+
+      beaconShock2 = new THREE.Mesh(bsGeo.clone(), new THREE.MeshBasicMaterial({
+        color: '#ffbd75', side: THREE.DoubleSide, transparent: true, opacity: 0.48,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      }));
+      beaconGroup.add(beaconShock2);
+
+      const beamGeo = new THREE.CylinderGeometry(0.06, 0.52, 10.5, 24, 1, true);
+      beaconBeam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({
+        color: '#ff7a22', side: THREE.DoubleSide, transparent: true, opacity: 0.13,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      }));
+      beaconBeam.position.y = 5.25;
+      beaconGroup.add(beaconBeam);
+      scene.add(beaconGroup);
+
+      // Deterministic Sunset Ember Particles (seeded PRNG)
+      let seed = 202701;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      };
+      const pCount = 260;
+      const pArr = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pArr[i * 3] = (rand() - 0.5) * WORLD_W * 1.18;
+        pArr[i * 3 + 1] = 1.5 + rand() * 24;
+        pArr[i * 3 + 2] = (rand() - 0.5) * WORLD_D * 1.18;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
+      embers = new THREE.Points(pGeo, new THREE.PointsMaterial({
+        color: '#ffb46e',
+        size: 0.42,
+        transparent: true,
+        opacity: 0.52,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }));
+      scene.add(embers);
+    }
+
+    // Compute 3D Camera Position & LookAt Target at exact time t
+    function getCameraPose(t) {
+      if (t < INTRO_END) {
+        // Dramatic sweeping low-angle 3D aerial orbit across the sculpted mountain & lake
+        const u = t / INTRO_END;
+        const ang = lerp(-0.62, 0.36, easeInOutCubic(u));
+        const dist = lerp(74, 54, easeOutCubic(u));
+        const elev = lerp(24, 32, Math.sin(u * Math.PI));
+        const cam = new THREE.Vector3(Math.sin(ang) * dist, elev, Math.cos(ang) * dist);
+        const tgt = new THREE.Vector3(lerp(4, -6, u), lerp(4.5, 2.2, u), lerp(-3, 6, u));
+        return { cam, tgt, idx: -1, localT: t, routeProg: u * 0.14 };
+      }
+
+      if (t >= OUTRO_START) {
+        const u = clamp((t - OUTRO_START) / (TOTAL_DUR - OUTRO_START), 0, 1);
+        const e = easeOutCubic(u);
+        const lastP = obstacles[obstacles.length - 1]._pos3D;
+        const fromCam = new THREE.Vector3(lastP.x + 11, lastP.y + 15, lastP.z + 18);
+        const toCam = new THREE.Vector3(lerp(-10, 16, e), lerp(42, 49, e), lerp(58, 66, e));
+        const cam = fromCam.clone().lerp(toCam, easeOutExpo(Math.min(1, u * 1.35)));
+        const tgt = lastP.clone().lerp(new THREE.Vector3(0, 2.5, 1), easeOutExpo(Math.min(1, u * 1.35)));
+        return { cam, tgt, idx: -2, localT: t - OUTRO_START, routeProg: 1.0 };
+      }
+
+      // Active Tour: find active obstacle
+      let idx = obstacles.findIndex((o) => t >= o.tStart && t < o.tEnd);
+      if (idx === -1) idx = t < obstacles[0].tStart ? 0 : obstacles.length - 1;
+      const o = obstacles[idx];
+      const prevO = idx > 0 ? obstacles[idx - 1] : null;
+      const localT = t - o.tStart;
+      const segDur = Math.max(0.4, o.tEnd - o.tStart);
+      const glideDur = Math.min(0.48, segDur * 0.42);
+      const g = easeOutExpo(clamp(localT / glideDur, 0, 1));
+      const holdU = clamp(localT / segDur, 0, 1);
+
+      const getObsCam = (obs, i, driftU) => {
+        const p = obs._pos3D;
+        // Alternate slight 3D viewing azimuth for dynamic motion, crisp diorama altitude
+        const side = i % 2 === 0 ? 1 : -1;
+        let dx = side * 9.5 + Math.sin(driftU * Math.PI) * side * 2.4;
+        let dy = 17.2 - driftU * 2.2;
+        let dz = 20.5 - driftU * 2.4;
+        if (obs.id === '09_montanha') {
+          dx = -12.5 + driftU * 5.2;
+          dy = 12.6;
+          dz = 21.5;
+        } else if (obs.id === '21_abismo' || obs.id === '03_ponte_flutuante') {
+          dx = side * 10.5;
+          dy = 15.6;
+          dz = 18.8;
+        }
+        return {
+          cam: new THREE.Vector3(p.x + dx, p.y + dy, p.z + dz),
+          tgt: new THREE.Vector3(p.x, p.y - 1.4, p.z + 1.8), // places 3D obstacle in upper-center sweet spot!
+        };
+      };
+
+      const currPose = getObsCam(o, idx, holdU);
+      let cam, tgt;
+      if (prevO && g < 1) {
+        const prevPose = getObsCam(prevO, idx - 1, 1.0);
+        cam = prevPose.cam.clone().lerp(currPose.cam, g);
+        tgt = prevPose.tgt.clone().lerp(currPose.tgt, g);
+      } else if (idx === 0 && g < 1) {
+        const introEndCam = new THREE.Vector3(Math.sin(0.36) * 54, 24, Math.cos(0.36) * 54);
+        const introEndTgt = new THREE.Vector3(-6, 2.2, 6);
+        cam = introEndCam.lerp(currPose.cam, g);
+        tgt = introEndTgt.lerp(currPose.tgt, g);
+      } else {
+        cam = currPose.cam;
+        tgt = currPose.tgt;
+      }
+
+      // Subtle cinematic impact shake on hero climax points
+      if (o.impact && localT < 0.35) {
+        const mag = (1 - localT / 0.35) * 0.42;
+        cam.x += Math.sin(localT * 68) * mag;
+        cam.y += Math.cos(localT * 54) * mag * 0.7;
+      }
+
+      const prevFrac = prevO ? prevO._routeFrac : 0;
+      const routeProg = lerp(prevFrac, o._routeFrac, easeOutCubic(clamp(localT / (segDur * 0.7), 0, 1)));
+      return { cam, tgt, idx, localT, routeProg };
+    }
+
+    // Canvas2D Drawing Helpers (Apple Liquid Glass — Zero AI Slop)
+    function roundRect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+
+    function drawLiquidGlass(x, y, w, h, r, alpha = 0.80, sheenProg = -1) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.52)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 14;
+      roundRect(ctx, x, y, w, h, r);
+      ctx.fillStyle = `rgba(12, 15, 21, ${alpha})`;
+      ctx.fill();
+      ctx.restore();
+
+      // Subtle inner specular gradient + hairline border
+      ctx.save();
+      roundRect(ctx, x, y, w, h, r);
+      ctx.clip();
+      const topG = ctx.createLinearGradient(x, y, x, y + h * 0.45);
+      topG.addColorStop(0, 'rgba(255, 255, 255, 0.11)');
+      topG.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
+      ctx.fillStyle = topG;
+      ctx.fillRect(x, y, w, h);
+
+      // Animated diagonal glass sheen sweep!
+      if (sheenProg >= 0 && sheenProg <= 1) {
+        const sx = lerp(x - 240, x + w + 240, sheenProg);
+        const sg = ctx.createLinearGradient(sx - 90, y, sx + 90, y + h);
+        sg.addColorStop(0, 'rgba(255, 255, 255, 0)');
+        sg.addColorStop(0.5, 'rgba(255, 224, 185, 0.18)');
+        sg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = sg;
+        ctx.fillRect(x, y, w, h);
+      }
+      ctx.restore();
+
+      // Hairline border + top specular rim
+      ctx.save();
+      roundRect(ctx, x, y, w, h, r);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x + r, y + 1.5);
+      ctx.lineTo(x + w - r, y + 1.5);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawLogoWithSweep(img, cx, cy, drawW, sweepProg, alpha = 1, scale = 1) {
+      if (!img || alpha <= 0.01) return;
+      const drawH = img.height * (drawW / img.width);
+      const cw = Math.ceil(drawW + 20);
+      const ch = Math.ceil(drawH + 20);
+      logoFxCanvas.width = cw;
+      logoFxCanvas.height = ch;
+      logoFxCtx.clearRect(0, 0, cw, ch);
+      logoFxCtx.drawImage(img, 10, 10, drawW, drawH);
+
+      if (sweepProg >= 0 && sweepProg <= 1) {
+        logoFxCtx.save();
+        logoFxCtx.globalCompositeOperation = 'source-atop';
+        const sx = lerp(-180, cw + 180, sweepProg);
+        const g = logoFxCtx.createLinearGradient(sx - 95, 0, sx + 95, ch);
+        g.addColorStop(0, 'rgba(255, 240, 200, 0)');
+        g.addColorStop(0.5, 'rgba(255, 242, 205, 0.65)');
+        g.addColorStop(1, 'rgba(255, 240, 200, 0)');
+        logoFxCtx.fillStyle = g;
+        logoFxCtx.fillRect(0, 0, cw, ch);
+        logoFxCtx.restore();
+      }
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.68)';
+      ctx.shadowBlur = 34;
+      ctx.shadowOffsetY = 14;
+      ctx.drawImage(logoFxCanvas, -cw / 2, -ch / 2);
+      ctx.restore();
+    }
+
+    function drawWrapText(text, x, y, maxW, lineH) {
+      const wordsArr = text.split(' ');
+      let line = '';
+      let cy = y;
+      for (let i = 0; i < wordsArr.length; i++) {
+        const test = line ? `${line} ${wordsArr[i]}` : wordsArr[i];
+        if (ctx.measureText(test).width > maxW && line) {
+          ctx.fillText(line, x, cy);
+          line = wordsArr[i];
+          cy += lineH;
+        } else {
+          line = test;
+        }
+      }
+      if (line) ctx.fillText(line, x, cy);
+    }
+
+    function drawKineticCaptions(t, baseY) {
+      const ch = captionChunks.find((c) => t >= c.start - 0.04 && t <= c.end + 0.04);
+      if (!ch) return;
+      const enter = easeOutCubic(clamp((t - ch.start + 0.04) / 0.14, 0, 1));
+
+      ctx.save();
+      ctx.font = '800 48px Inter, Segoe UI, sans-serif';
+      ctx.textBaseline = 'middle';
+
+      // Measure total chunk width to center cleanly inside left-center safe zone (x=540 or 485)
+      const gap = 14;
+      const widths = ch.words.map((w) => ctx.measureText(w.word).width);
+      const totalW = widths.reduce((a, b) => a + b, 0) + gap * (ch.words.length - 1);
+      const centerX = 490; // slightly left of center to keep right Shorts buttons clear!
+      let curX = Math.max(58, centerX - totalW / 2);
+      const drawY = baseY + (1 - enter) * 14;
+
+      ctx.globalAlpha = enter;
+      for (let i = 0; i < ch.words.length; i++) {
+        const w = ch.words[i];
+        const isActive = t >= w.start - 0.03 && t <= w.end + 0.06;
+        const ww = widths[i];
+        const cx = curX + ww / 2;
+
+        ctx.save();
+        ctx.translate(cx, drawY);
+        const pop = isActive ? 1.09 : 1.0;
+        ctx.scale(pop, pop);
+
+        // Crisp readable shadow (ZERO black box / CapCut pill slop!)
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.92)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 4;
+        ctx.fillStyle = isActive ? '#ff7c29' : '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(w.word, 0, 0);
+        ctx.restore();
+
+        curX += ww + gap;
+      }
+      ctx.restore();
+    }
+
+    function drawTopTelemetryHUD(o, t, alpha) {
+      if (alpha <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const x = 58, y = 182, w = 964, h = 166;
+      drawLiquidGlass(x, y, w, h, 26, 0.78);
+
+      // Pulsing live amber dot + Sector Label
+      const pulse = 0.65 + 0.35 * Math.sin(t * 7);
+      ctx.fillStyle = `rgba(255, 106, 26, ${pulse})`;
+      ctx.beginPath();
+      ctx.arc(x + 34, y + 36, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = '700 22px Inter, Segoe UI, sans-serif';
+      ctx.fillStyle = '#ff8c42';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(o.sector, x + 54, y + 37);
+
+      // Counter 09 / 23
+      ctx.font = '800 32px Inter, Segoe UI, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${String(o.progress).padStart(2, '0')} / 23`, x + w - 30, y + 37);
+      ctx.textAlign = 'left';
+
+      // LIVE TOPOGRAPHIC ELEVATION PROFILE GRAPH!
+      const gx = x + 30, gy = y + 66, gw = w - 60, gh = 78;
+      // Subtle grid floor line
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy + gh);
+      ctx.lineTo(gx + gw, gy + gh);
+      ctx.stroke();
+
+      const pts = obstacles.map((obs, idx) => ({
+        x: gx + (idx / (obstacles.length - 1)) * gw,
+        y: gy + gh - obs._elevNorm * (gh - 8) - 4,
+      }));
+
+      // Full ghost elevation profile
+      ctx.beginPath();
+      pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Active completed elevation curve + warm area fill
+      const activeIdx = obstacles.indexOf(o);
+      if (activeIdx >= 0) {
+        const sub = pts.slice(0, activeIdx + 1);
+        if (sub.length >= 2) {
+          ctx.beginPath();
+          ctx.moveTo(sub[0].x, gy + gh);
+          sub.forEach((p) => ctx.lineTo(p.x, p.y));
+          ctx.lineTo(sub[sub.length - 1].x, gy + gh);
+          ctx.closePath();
+          const areaG = ctx.createLinearGradient(0, gy, 0, gy + gh);
+          areaG.addColorStop(0, 'rgba(255, 106, 26, 0.36)');
+          areaG.addColorStop(1, 'rgba(255, 106, 26, 0.02)');
+          ctx.fillStyle = areaG;
+          ctx.fill();
+
+          ctx.beginPath();
+          sub.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+          ctx.strokeStyle = '#ff7221';
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+        }
+        // Active cursor beacon on elevation profile
+        const curPt = pts[activeIdx];
+        ctx.fillStyle = 'rgba(255, 106, 26, 0.35)';
+        ctx.beginPath();
+        ctx.arc(curPt.x, curPt.y, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(curPt.x, curPt.y, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawObstacleCard(o, localT, segDur) {
+      const enter = easeOutExpo(clamp(localT / 0.28, 0, 1));
+      const exit = 1 - easeOutCubic(clamp((localT - (segDur - 0.14)) / 0.14, 0, 1));
+      const alpha = Math.min(enter, exit);
+      if (alpha <= 0.01) return;
+
+      const x = 58;
+      const baseY = 1185;
+      const y = baseY + (1 - enter) * 34;
+      const w = 828; // Leaves 194px free on right for Shorts/Reels UI!
+      const h = 278;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const sheen = clamp((localT - 0.12) / 0.65, -1, 1.2);
+      drawLiquidGlass(x, y, w, h, 30, 0.84, sheen <= 1 ? sheen : -1);
+
+      // Giant Amber Numeral
+      ctx.textBaseline = 'top';
+      ctx.font = '900 58px Inter, Segoe UI, sans-serif';
+      ctx.fillStyle = '#ff7421';
+      ctx.fillText(o.num, x + 32, y + 26);
+      const numW = ctx.measureText(o.num).width;
+
+      // Hairline vertical divider
+      const sepX = x + 32 + numW + 22;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(sepX, y + 32);
+      ctx.lineTo(sepX, y + 86);
+      ctx.stroke();
+
+      // Crisp Bold Title (auto-fit)
+      const titleX = sepX + 22;
+      const maxTitleW = x + w - titleX - 28;
+      let tSize = 44;
+      ctx.font = `800 ${tSize}px Inter, Segoe UI, sans-serif`;
+      while (ctx.measureText(o.title.toUpperCase()).width > maxTitleW && tSize > 30) {
+        tSize -= 2;
+        ctx.font = `800 ${tSize}px Inter, Segoe UI, sans-serif`;
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(o.title.toUpperCase(), titleX, y + 35);
+
+      // Horizontal subtle divider
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x + 32, y + 108);
+      ctx.lineTo(x + w - 32, y + 108);
+      ctx.stroke();
+
+      // Concise 2-line description
+      ctx.font = '500 30px Inter, Segoe UI, sans-serif';
+      ctx.fillStyle = 'rgba(241, 245, 249, 0.94)';
+      drawWrapText(o.shortDesc, x + 32, y + 124, w - 64, 41);
+
+      // Bottom Footer Row: Focus Tags on Left + Animated 5-Bar Difficulty Meter on Right!
+      ctx.font = '700 20px Inter, Segoe UI, sans-serif';
+      ctx.fillStyle = '#ff9854';
+      ctx.fillText(o.focus.join('  ·  ').toUpperCase(), x + 32, y + h - 42);
+
+      // Difficulty Bars (animated fill-in!)
+      const barW = 24, barH = 8, barGap = 6;
+      const totalBarW = 5 * barW + 4 * barGap;
+      const bx0 = x + w - 32 - totalBarW;
+      const by0 = y + h - 38;
+      const barAnim = clamp(localT / 0.45, 0, 1);
+      for (let k = 0; k < 5; k++) {
+        const bx = bx0 + k * (barW + barGap);
+        roundRect(ctx, bx, by0, barW, barH, 4);
+        const lit = k < o.difficulty && barAnim >= k * 0.14;
+        ctx.fillStyle = lit ? '#ff6a1a' : 'rgba(255, 255, 255, 0.16)';
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawProjectedReticle(o, localT, t) {
+      const v = o._pos3D.clone().project(camera);
+      if (v.z > 1) return;
+      const sx = (v.x * 0.5 + 0.5) * W;
+      const sy = (-v.y * 0.5 + 0.5) * H;
+      const pop = easeOutExpo(clamp(localT / 0.25, 0, 1));
+
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.globalAlpha = pop;
+
+      // Rotating editorial radar ring
+      ctx.save();
+      ctx.rotate(t * 1.6);
+      ctx.strokeStyle = 'rgba(255, 130, 44, 0.92)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([28, 16]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 62 * (0.85 + 0.15 * pop), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Inner crisp white ring
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 34, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Center glowing dot
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp floating micro-callout badge above reticle
+      const tagText = `${o.num} · ${o.title.toUpperCase()}`;
+      ctx.font = '800 22px Inter, Segoe UI, sans-serif';
+      const tw = ctx.measureText(tagText).width + 28;
+      const tx = -tw / 2;
+      const ty = -114;
+      // Leader line
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -38);
+      ctx.lineTo(0, ty + 38);
+      ctx.stroke();
+
+      roundRect(ctx, tx, ty, tw, 38, 19);
+      ctx.fillStyle = 'rgba(12, 15, 20, 0.84)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 120, 36, 0.75)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tagText, 0, ty + 20);
+      ctx.restore();
+    }
+
+    function drawHeroIntro(t) {
+      const fadeOut = 1 - easeOutCubic(clamp((t - (INTRO_END - 0.55)) / 0.55, 0, 1));
+      if (fadeOut <= 0.01) return;
+
+      // Subtle cinematic vignette behind logos
+      ctx.save();
+      ctx.globalAlpha = fadeOut * 0.75;
+      const vg = ctx.createLinearGradient(0, 0, 0, H);
+      vg.addColorStop(0, 'rgba(9, 11, 16, 0.65)');
+      vg.addColorStop(0.45, 'rgba(9, 11, 16, 0.12)');
+      vg.addColorStop(0.82, 'rgba(9, 11, 16, 0.72)');
+      vg.addColorStop(1, 'rgba(9, 11, 16, 0.90)');
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+
+      // Mascot upper-left 2.5D float
+      const mIn = easeOutExpo(clamp(t / 0.75, 0, 1));
+      ctx.save();
+      ctx.globalAlpha = mIn * fadeOut;
+      const mw = 530;
+      const mh = imgMascot.height * (mw / imgMascot.width);
+      const bob = Math.sin(t * 2.2) * 8;
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+      ctx.shadowBlur = 32;
+      ctx.drawImage(imgMascot, lerp(-90, 0, mIn), 195 + bob, mw, mh);
+      ctx.restore();
+
+      // RUNPSO Logo top-right
+      const pIn = easeOutExpo(clamp((t - 0.25) / 0.65, 0, 1));
+      drawLogoWithSweep(imgRunpso, 830, 310, 340, -1, pIn * fadeOut, lerp(0.9, 1.0, pIn));
+
+      // Adventure Race 2027 Emblem center-hero with 2 golden light sweeps!
+      const rIn = easeOutExpo(clamp((t - 0.12) / 0.75, 0, 1));
+      const sweep1 = clamp((t - 0.9) / 1.5, -1, 1.5);
+      const sweep2 = clamp((t - 4.5) / 1.5, -1, 1.5);
+      const activeSweep = sweep1 <= 1 ? sweep1 : sweep2 <= 1 ? sweep2 : -1;
+      drawLogoWithSweep(imgRaceLogo, W / 2, 815 + (1 - rIn) * 40, 810, activeSweep, rIn * fadeOut, lerp(0.86, 1.02 + t * 0.006, rIn));
+
+      // Crisp Editorial Subtitle Panel below emblem
+      const sIn = easeOutExpo(clamp((t - 0.55) / 0.7, 0, 1));
+      ctx.save();
+      ctx.globalAlpha = sIn * fadeOut;
+      const sy = 1095 + (1 - sIn) * 28;
+      drawLiquidGlass(110, sy, 860, 132, 26, 0.80, clamp((t - 1.2) / 1.0, -1, 1.2));
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 26px Inter, Segoe UI, sans-serif';
+      ctx.fillStyle = '#ff7c29';
+      ctx.fillText('23 OBSTÁCULOS  ·  ORDEM OFICIAL', W / 2, sy + 44);
+      ctx.font = '700 32px Inter, Segoe UI, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('EXPLORANDO O TRAJETO EM 3D', W / 2, sy + 92);
+      ctx.restore();
+    }
+
+    function drawHeroOutro(t) {
+      const localT = t - OUTRO_START;
+      if (localT <= 0) return;
+      const fadeIn = easeOutCubic(clamp(localT / 0.65, 0, 1));
+
+      ctx.save();
+      ctx.globalAlpha = fadeIn * 0.65;
+      const vg = ctx.createLinearGradient(0, 0, 0, H);
+      vg.addColorStop(0, 'rgba(9, 11, 16, 0.55)');
+      vg.addColorStop(0.5, 'rgba(9, 11, 16, 0.25)');
+      vg.addColorStop(1, 'rgba(9, 11, 16, 0.85)');
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+
+      const mIn = easeOutExpo(clamp(localT / 0.85, 0, 1));
+      ctx.save();
+      ctx.globalAlpha = mIn;
+      const mw = 490;
+      const mh = imgMascot.height * (mw / imgMascot.width);
+      ctx.shadowColor = 'rgba(0,0,0,0.65)';
+      ctx.shadowBlur = 30;
+      ctx.drawImage(imgMascot, lerp(-70, 0, mIn), 190, mw, mh);
+      ctx.restore();
+
+      const sweep = clamp((localT - 0.45) / 1.5, -1, 1.5);
+      drawLogoWithSweep(imgRaceLogo, W / 2, 790 + (1 - mIn) * 35, 810, sweep <= 1 ? sweep : -1, mIn, lerp(0.88, 1.03, mIn));
+
+      const bIn = easeOutExpo(clamp((localT - 0.30) / 0.65, 0, 1));
+      ctx.save();
+      ctx.globalAlpha = bIn;
+      const by = 1045 + (1 - bIn) * 26;
+      drawLiquidGlass(90, by, 900, 172, 28, 0.86, clamp((localT - 0.45) / 0.9, -1, 1.2));
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '900 44px Inter, Segoe UI, sans-serif';
+      ctx.fillStyle = '#ff7c29';
+      ctx.fillText('COMENTE "RACE" AQUI EMBAIXO', W / 2, by + 58);
+      ctx.font = '700 28px Inter, Segoe UI, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('RECEBA O LINK DO MAPA 3D NO DIRECT', W / 2, by + 118);
+      ctx.restore();
+
+      drawLogoWithSweep(imgRunpso, W / 2, 1310 + (1 - bIn) * 24, 380, -1, bIn, 1.0);
+    }
+
+    function drawSectorFlash(t) {
+      // Subtle warm golden light-leak transition on major sector changes
+      const flashTimes = [INTRO_END, 14.55, 22.15, 31.50, 40.50, OUTRO_START];
+      for (const ft of flashTimes) {
+        const dt = t - ft;
+        if (dt >= -0.06 && dt <= 0.28) {
+          const k = Math.sin(((dt + 0.06) / 0.34) * Math.PI);
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          const gx = lerp(-300, W + 300, (dt + 0.06) / 0.34);
+          const g = ctx.createRadialGradient(gx, H * 0.45, 20, gx, H * 0.45, 620);
+          g.addColorStop(0, `rgba(255, 160, 80, ${k * 0.32})`);
+          g.addColorStop(1, 'rgba(255, 100, 20, 0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+          ctx.restore();
+        }
+      }
+    }
+
+    // Master Deterministic Render Function called by Playwright frame-by-frame!
+    window.renderAtTime = function renderAtTime(t) {
+      const pose = getCameraPose(t);
+      camera.position.copy(pose.cam);
+      camera.lookAt(pose.tgt);
+      camera.updateMatrixWorld();
+
+      // Update Progressive 3D Route Tube drawRange
+      const drawCount = Math.floor(clamp(pose.routeProg, 0.008, 1.0) * totalTubeIndices);
+      activeTubeGeo.setDrawRange(0, drawCount - (drawCount % 3));
+      routeCurve.getPointAt(clamp(pose.routeProg, 0.001, 0.999), leadOrb.position);
+
+      // Update Active 3D Beacon & Double Shockwaves
+      if (pose.idx >= 0) {
+        const o = obstacles[pose.idx];
+        beaconGroup.visible = true;
+        beaconGroup.position.copy(o._pos3D);
+        beaconGroup.position.y += 0.16;
+
+        const p1 = clamp(pose.localT / 0.95, 0, 1);
+        const s1 = 0.7 + easeOutCubic(p1) * 2.2;
+        beaconShock1.scale.set(s1, s1, 1);
+        beaconShock1.material.opacity = (1 - p1) * 0.88;
+
+        const p2 = clamp((pose.localT - 0.16) / 1.05, 0, 1);
+        const s2 = 0.6 + easeOutCubic(p2) * 2.6;
+        beaconShock2.scale.set(s2, s2, 1);
+        beaconShock2.material.opacity = p2 > 0 ? (1 - p2) * 0.65 : 0;
+
+        const pulse = 1 + Math.sin(t * 7.5) * 0.12;
+        beaconInner.scale.set(pulse, pulse, 1);
+        beaconBeam.material.opacity = 0.16 + 0.10 * Math.sin(t * 6.0);
+      } else {
+        beaconGroup.visible = false;
+      }
+
+      // Update all 25 bespoke 3D PBR obstacle dioramas (pop-up & animations!)
+      if (obstacle3DItems.length > 0) {
+        updateObstacles3D(obstacle3DItems, t, pose.idx, camera.position, 0.033, true);
+      }
+
+      // Deterministic Ember Motion
+      if (embers) {
+        embers.rotation.y = t * 0.028;
+        embers.position.y = Math.sin(t * 0.9) * 0.55;
+      }
+
+      // 1) Render Three.js WebGL2 3D Frame
+      renderer.render(scene, camera);
+
+      // 2) Render Crisp Motion Graphics HUD Frame on Canvas2D
+      ctx.clearRect(0, 0, W, H);
+
+      // Subtle edge contrast vignette (keeps center terrain vivid!)
+      const topScrim = ctx.createLinearGradient(0, 0, 0, 420);
+      topScrim.addColorStop(0, 'rgba(8, 10, 15, 0.74)');
+      topScrim.addColorStop(1, 'rgba(8, 10, 15, 0)');
+      ctx.fillStyle = topScrim;
+      ctx.fillRect(0, 0, W, 420);
+
+      const botScrim = ctx.createLinearGradient(0, 1060, 0, H);
+      botScrim.addColorStop(0, 'rgba(8, 10, 15, 0)');
+      botScrim.addColorStop(0.55, 'rgba(8, 10, 15, 0.58)');
+      botScrim.addColorStop(1, 'rgba(8, 10, 15, 0.86)');
+      ctx.fillStyle = botScrim;
+      ctx.fillRect(0, 1060, W, H - 1060);
+
+      if (t < INTRO_END) {
+        drawHeroIntro(t);
+        drawKineticCaptions(t, 1340);
+      } else if (t >= OUTRO_START) {
+        drawHeroOutro(t);
+        drawKineticCaptions(t, 1410);
+      } else if (pose.idx >= 0) {
+        const o = obstacles[pose.idx];
+        const hudAlpha = Math.min(
+          easeOutCubic(clamp((t - INTRO_END) / 0.35, 0, 1)),
+          1 - easeOutCubic(clamp((t - (OUTRO_START - 0.30)) / 0.30, 0, 1))
+        );
+        drawTopTelemetryHUD(o, t, hudAlpha);
+        drawProjectedReticle(o, pose.localT, t);
+        drawObstacleCard(o, pose.localT, Math.max(0.4, o.tEnd - o.tStart));
+        drawKineticCaptions(t, 1110);
+      }
+
+      drawSectorFlash(t);
+    };
+
+    // Boot everything and signal Playwright when 100% ready
+    async function init() {
+      await document.fonts.ready;
+      const [cData, hmImg, bgTex, archTex, mImg, rImg, pImg] = await Promise.all([
+        fetch('data/course.json').then((r) => r.json()),
+        loadImg('assets/terrain_heightmap.png'),
+        new THREE.TextureLoader().loadAsync('assets/terrain_bg.jpg'),
+        new THREE.TextureLoader().loadAsync('assets/arch_overlay.png'),
+        loadImg('assets/hero_mascot.png'),
+        loadImg('assets/hero_logo_race.png'),
+        loadImg('assets/hero_logo_runpso.png'),
+      ]);
+
+      course = cData;
+      obstacles = cData.obstacles;
+      words = cData.words;
+      captionChunks = buildCaptionChunks(words);
+      imgMascot = mImg;
+      imgRaceLogo = rImg;
+      imgRunpso = pImg;
+
+      const hc = document.createElement('canvas');
+      hc.width = hmImg.width;
+      hc.height = hmImg.height;
+      const hctx = hc.getContext('2d');
+      hctx.drawImage(hmImg, 0, 0);
+      hmPixels = hctx.getImageData(0, 0, hmImg.width, hmImg.height).data;
+      hmW = hmImg.width;
+      hmH = hmImg.height;
+
+      buildScene(bgTex, archTex);
+      window.renderAtTime(0);
+      window.__RENDER_READY = true;
+    }
+
+    init().catch((err) => {
+      console.error(err);
+      window.__RENDER_ERROR = String(err);
+    });
+  </script>
+</body>
+</html>

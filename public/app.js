@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createMaterials, buildObstacle3DModel, buildInstancedForest, updateObstacles3D } from './obstacles3d.js';
 
 const MAP_W = 2048;
 const MAP_H = 1366;
@@ -63,8 +64,10 @@ let heightPixels = null;
 let hmW = 0;
 let hmH = 0;
 let activeIndex = -1;
+let hoveredIndex = -1;
 let activeSector = 'all';
 let pinElements = [];
+let obstacle3DItems = [];
 let beaconGroup = null;
 let beaconRing = null;
 let beaconOuter = null;
@@ -194,34 +197,39 @@ function createRoute3D() {
   runnerOrb.add(orbLight);
   scene.add(runnerOrb);
 
-  // Small 3D ground waypoint rings + subtle vertical light stems
-  const ringGeo = new THREE.RingGeometry(0.55, 0.85, 28);
-  ringGeo.rotateX(-Math.PI / 2);
-  const stemGeo = new THREE.CylinderGeometry(0.06, 0.06, 2.2, 8);
+  // Build full 3D PBR diorama structures for ALL 25 waypoints + instanced Cerrado forest!
+  const mats = createMaterials();
+  obstacle3DItems = obstacles.map((o, idx) => {
+    const base = mapToWorld(o.x, o.y, 0.14);
+    const { group, anim } = buildObstacle3DModel(o, mats);
+    group.position.copy(base);
+    group.userData.obstacleIndex = idx;
+    group.traverse((child) => {
+      if (child.isMesh) child.userData.obstacleIndex = idx;
+    });
+    scene.add(group);
+    o._pos3D = base;
+    o._labelPos3D = new THREE.Vector3(base.x, base.y + 4.2, base.z);
+    return { group, anim, basePos: base.clone(), pop: 0 };
+  });
 
-  obstacles.forEach((o, idx) => {
-    const base = mapToWorld(o.x, o.y, 0.25);
+  buildInstancedForest(scene, obstacles, mapToWorld, MAP_W, MAP_H);
+
+  // Small 3D ground waypoint rings under each 3D structure
+  const ringGeo = new THREE.RingGeometry(0.9, 1.25, 28);
+  ringGeo.rotateX(-Math.PI / 2);
+
+  obstacles.forEach((o) => {
+    const base = o._pos3D;
     const ringMat = new THREE.MeshBasicMaterial({
       color: o.num === 'START' || o.num === 'FIM' ? '#ffffff' : '#ff7b24',
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.72,
     });
     const ring = new THREE.Mesh(ringGeo, ringMat);
-    ring.position.copy(base);
+    ring.position.set(base.x, base.y + 0.08, base.z);
     scene.add(ring);
-
-    const stemMat = new THREE.MeshBasicMaterial({
-      color: '#ff9648',
-      transparent: true,
-      opacity: 0.55,
-    });
-    const stem = new THREE.Mesh(stemGeo, stemMat);
-    stem.position.set(base.x, base.y + 1.1, base.z);
-    scene.add(stem);
-
-    o._pos3D = base;
-    o._labelPos3D = new THREE.Vector3(base.x, base.y + 2.55, base.z);
   });
 
   // Active Obstacle Pulsing 3D Beacon
@@ -290,8 +298,32 @@ function buildPins() {
       stopTour();
       selectObstacle(idx, true);
     });
+    btn.addEventListener('mouseenter', () => { hoveredIndex = idx; });
+    btn.addEventListener('mouseleave', () => { if (hoveredIndex === idx) hoveredIndex = -1; });
     pinsLayer.appendChild(btn);
     return btn;
+  });
+
+  // Also allow clicking directly on any 3D obstacle model in the Three.js canvas!
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  let downPos = null;
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    downPos = { x: e.clientX, y: e.clientY };
+  });
+  renderer.domElement.addEventListener('pointerup', (e) => {
+    if (!downPos || Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+    pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(obstacle3DItems.map((it) => it.group), true);
+    if (hits.length > 0) {
+      const idx = hits[0].object.userData.obstacleIndex;
+      if (typeof idx === 'number') {
+        stopTour();
+        selectObstacle(idx, true);
+      }
+    }
   });
 }
 
@@ -513,7 +545,8 @@ const clock = new THREE.Clock();
 
 function animate() {
   requestAnimationFrame(animate);
-  const elapsed = clock.getElapsedTime();
+  const dt = Math.min(0.05, clock.getDelta());
+  const elapsed = clock.elapsedTime;
 
   // Camera smooth tween
   if (camAnim) {
@@ -545,6 +578,12 @@ function animate() {
   }
 
   controls.update();
+
+  // Animate ALL 25 3D obstacles (spring pop-up on click/hover/zoom + bobbing water/buoys/rings!)
+  if (obstacle3DItems.length > 0) {
+    const focusIdx = activeIndex >= 0 ? activeIndex : hoveredIndex;
+    updateObstacles3D(obstacle3DItems, elapsed, focusIdx, camera.position, dt, false);
+  }
 
   // Animate runner orb along 3D route
   if (routeCurve && runnerOrb) {
