@@ -607,67 +607,83 @@ export function buildInstancedForest(scene, obstacles, mapToWorld, mapW, mapH) {
 
 /**
  * Animate all 25 3D obstacle models per frame:
- * - Smooth spring pop-up (scale + Y-lift) when active OR when camera zooms near!
- * - Real-time secondary animations (bobbing floating bridge/buoys, swinging rings/ladder, waving flag, water ripples).
+ * - DRAMATIC 3D SPRING RISE OUT OF THE MAP when clicked, hovered, or zoomed near!
+ *   - Far overview: low sleek 3D footprint nestled cleanly into the terrain (keeps map uncluttered).
+ *   - On click / hover / camera zoom-in: rises smoothly out of the ground in full 3D with spring overshoot,
+ *     expanding shockwave ring, and animated moving parts (bobbing floating bridge/buoys, swinging rings/ladder, waving flag, water ripples).
  */
 export function updateObstacles3D(items, t, activeIdx, cameraPos, dt = 0.033, deterministic = false) {
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
     const isActive = i === activeIdx;
     const dist = cameraPos.distanceTo(item.basePos);
-    const proximity = Math.max(0, Math.min(1, (38 - dist) / 22));
+    // Proximity ramps smoothly from 0 (dist >= 44) to 1 (dist <= 20) as you zoom in!
+    const proximity = Math.max(0, Math.min(1, (44 - dist) / 24));
+    const targetPop = isActive ? 1.0 : proximity * 0.92;
 
-    // Target interactive pop-up scale & subtle elevation boost!
-    const targetPop = isActive ? 1.0 : proximity * 0.65;
     if (deterministic) {
       item.pop = targetPop;
+      item.vel = 0;
     } else {
-      item.pop += (targetPop - item.pop) * Math.min(1, dt * 8.5);
+      // Real damped spring physics (stiffness + damping) so obstacles pop/rise with tactile weight!
+      if (item.vel === undefined) item.vel = 0;
+      const stiffness = 68;
+      const damping = 11.5;
+      const force = (targetPop - item.pop) * stiffness;
+      item.vel += force * dt;
+      item.vel *= Math.max(0, 1 - damping * dt);
+      item.pop += item.vel * dt;
+      item.pop = Math.max(0, Math.min(1.18, item.pop));
     }
 
-    // Base visible miniature scale (0.85) pops cleanly up to heroic 1.38x + lifts gently on interaction!
-    const s = 0.86 + item.pop * 0.54;
-    item.group.scale.set(s, s, s);
+    const p = item.pop;
+    // Dramatic 3D rise from ground:
+    // - At rest (p=0): flat low silhouette (scaleXZ=0.62, scaleY=0.14) nestled seamlessly on the map
+    // - Interacting/Zoomed (p=1): full sculpted 3D diorama rises tall (scaleXZ=1.42, scaleY=1.48) + lifts smoothly!
+    const scaleXZ = 0.62 + p * 0.80;
+    const scaleY = 0.14 + Math.pow(Math.max(0, p), 0.78) * 1.34;
+    item.group.scale.set(scaleXZ, scaleY, scaleXZ);
     item.group.position.set(
       item.basePos.x,
-      item.basePos.y + item.pop * 0.48,
+      item.basePos.y - (1 - Math.min(1, p)) * 0.18 + p * 0.52,
       item.basePos.z
     );
 
     const a = item.anim;
+    const motionAmp = 0.25 + Math.min(1, p) * 0.75;
     if (a.type === 'pontoons') {
-      a.parts.forEach((p, k) => {
-        const by = p.userData.baseY ?? 0.05;
-        p.position.y = by + Math.sin(t * 3.2 + k * 0.85) * 0.11;
-        p.rotation.z = Math.sin(t * 2.6 + k * 0.9) * 0.06;
+      a.parts.forEach((part, k) => {
+        const by = part.userData.baseY ?? 0.05;
+        part.position.y = by + Math.sin(t * 3.4 + k * 0.85) * (0.12 * motionAmp);
+        part.rotation.z = Math.sin(t * 2.8 + k * 0.9) * (0.07 * motionAmp);
       });
     } else if (a.type === 'swing') {
-      a.parts.forEach((p, k) => {
-        p.rotation.z = Math.sin(t * 2.8 + k * 0.7) * (0.14 + item.pop * 0.14);
+      a.parts.forEach((part, k) => {
+        part.rotation.z = Math.sin(t * 2.9 + k * 0.7) * (0.16 + Math.min(1, p) * 0.16);
       });
     } else if (a.type === 'wave') {
-      a.parts.forEach((p) => {
-        p.rotation.y = Math.sin(t * 4.5) * 0.24;
+      a.parts.forEach((part) => {
+        part.rotation.y = Math.sin(t * 4.6) * (0.28 * motionAmp);
       });
     } else if (a.type === 'sway') {
-      a.parts.forEach((p, k) => {
-        p.position.z = Math.sin(t * 3.0 + k * 1.4) * 0.08;
+      a.parts.forEach((part, k) => {
+        part.position.z = Math.sin(t * 3.2 + k * 1.4) * (0.09 * motionAmp);
       });
     } else if (a.type === 'bob') {
-      a.parts.forEach((p, k) => {
-        p.position.y = 0.42 + Math.sin(t * 3.5 + k * 0.7) * 0.08;
+      a.parts.forEach((part, k) => {
+        part.position.y = 0.42 + Math.sin(t * 3.6 + k * 0.7) * (0.09 * motionAmp);
       });
     } else if (a.type === 'ripple') {
-      a.parts.forEach((p) => {
+      a.parts.forEach((part) => {
         const u = (t * 0.85) % 1;
         const sc = 0.7 + u * 2.1;
-        p.scale.set(sc, sc, 1);
-        p.material.opacity = (1 - u) * 0.75;
+        part.scale.set(sc, sc, 1);
+        part.material.opacity = (1 - u) * 0.78 * motionAmp;
       });
     } else if (a.type === 'breathe') {
-      a.parts.forEach((p) => {
-        const sc = 1 + Math.sin(t * 2.4) * 0.04;
-        p.scale.set(sc, sc, sc);
+      a.parts.forEach((part) => {
+        const sc = 1 + Math.sin(t * 2.6) * (0.05 * motionAmp);
+        part.scale.set(sc, sc, sc);
       });
     }
   }

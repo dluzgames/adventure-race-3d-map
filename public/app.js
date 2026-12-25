@@ -614,11 +614,13 @@ function animate() {
   const w = window.innerWidth;
   const h = window.innerHeight;
 
+  // Dynamic pin height follows the 3D structure as it rises out of the map!
   for (let i = 0; i < obstacles.length; i++) {
     const o = obstacles[i];
     const el = pinElements[i];
     if (!el) continue;
-    projVec.copy(o._labelPos3D).project(camera);
+    const pop = obstacle3DItems[i] ? obstacle3DItems[i].pop : 0;
+    projVec.set(o._pos3D.x, o._pos3D.y + 1.65 + pop * 3.4, o._pos3D.z).project(camera);
     if (projVec.z > 1) {
       el.style.display = 'none';
       continue;
