@@ -322,29 +322,33 @@ export function buildObstacle3DModel(obs, mats) {
     }
   } else if (id === '08_travessia_represa') {
     // 3D Reservoir Crossing with shimmering open water, dock border, & 6 bobbing orange/white buoys!
+    const basePlinth = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.75, 3.2), mats.dirt);
+    basePlinth.position.y = 0.20;
+    root.add(basePlinth);
     const basin = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.25, 3.0), mats.water);
-    basin.position.y = 0.16;
+    basin.position.y = 0.62;
     root.add(basin);
     // Concrete/wood side walls
     for (const dz of [-1.52, 1.52]) {
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.38, 0.18), mats.woodLight);
-      wall.position.set(0, 0.22, dz);
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.42, 0.20), mats.woodLight);
+      wall.position.set(0, 0.68, dz);
       root.add(wall);
     }
     // Guide line cable across water
-    const guide = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 5.6, 6), mats.rope);
+    const guide = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 5.6, 6), mats.rope);
     guide.rotation.z = Math.PI / 2;
-    guide.position.set(0, 0.46, 0);
+    guide.position.set(0, 0.92, 0);
     root.add(guide);
-    // 6 Bobbing 3D Buoys!
+    // 6 Bobbing 3D Buoys sitting cleanly above the water!
     const buoys = [];
     for (let i = 0; i < 6; i++) {
       const bg = new THREE.Group();
-      const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 14), i % 2 === 0 ? mats.accent : mats.buoyWhite);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.04, 8, 14), mats.buoyWhite);
+      const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 14), i % 2 === 0 ? mats.accent : mats.buoyWhite);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.045, 8, 14), mats.buoyWhite);
       ring.rotation.x = Math.PI / 2;
       bg.add(sphere, ring);
-      bg.position.set((i - 2.5) * 0.92, 0.42, (i % 2 === 0 ? 0.16 : -0.16));
+      bg.position.set((i - 2.5) * 0.92, 0.92, (i % 2 === 0 ? 0.16 : -0.16));
+      bg.userData.baseY = 0.92;
       root.add(bg);
       buoys.push(bg);
     }
@@ -633,7 +637,8 @@ export function updateObstacles3D(items, t, activeIdx, cameraPos, dt = 0.033, de
     const a = item.anim;
     if (a.type === 'pontoons') {
       a.parts.forEach((p, k) => {
-        p.position.y = 0.05 + Math.sin(t * 3.2 + k * 0.85) * 0.11;
+        const by = p.userData.baseY ?? 0.05;
+        p.position.y = by + Math.sin(t * 3.2 + k * 0.85) * 0.11;
         p.rotation.z = Math.sin(t * 2.6 + k * 0.9) * 0.06;
       });
     } else if (a.type === 'swing') {
